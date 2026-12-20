@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — APNATVA{% endblock %}
+
+{% block body %}
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a href="{{ url_for('pages.index') }}" class="brand-link brand-link-wordmark brand-link-stack">
+      {{ apnatva_wordmark(22) }}
+      <span class="brand-sub">Home Elder Care</span>
+    </a>
+    <a href="{{ url_for('pages.index') }}" class="btn btn-outline btn-sm">← Back Home</a>
+  </div>
+</header>
+
+<main class="container" style="padding: 88px 20px; display: grid; place-items: center;">
+  <section class="surface-card" style="max-width: 480px; width: 100%; padding: 36px 32px; text-align: center;">
+    <span class="chip chip-blue tabular" style="margin-bottom: 12px;">404</span>
+    <h1 style="margin: 0 0 8px; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.025em; color: var(--ink);">
+      Page not found
+    </h1>
+    <p style="margin: 0 0 22px; font-size: 0.96rem; color: var(--muted); line-height: 1.55;">
+      The screen you are looking for may have moved or does not exist. Let's get you back safely.
+    </p>
+    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+      <a href="{{ url_for('pages.index') }}" class="btn btn-primary btn-sm">Go Home</a>
+      <a href="{{ url_for('auth.caregiver_login') }}" class="btn btn-outline btn-sm">Caregiver Portal</a>
+      <a href="{{ url_for('auth.elderly_login') }}" class="btn btn-outline btn-sm">Elder Sign In</a>
+    </div>
+  </section>
+</main>
+{% endblock %}

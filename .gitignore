@@ -1,0 +1,24 @@
+# Secrets & Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# SQLite Databases
+*.db
+*.db-wal
+*.db-shm
+
+# Large Raw Datasets & Training Caches
+DATASETS/
+models/*_cache.npz
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

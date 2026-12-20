@@ -1,0 +1,115 @@
+{% macro apnatva_wordmark(height=22) -%}
+<img
+  src="{{ url_for('static', filename='img/apnatva-logo.png') }}"
+  alt="APNATVA"
+  class="brand-wordmark-img"
+  style="height: {{ height }}px; width: auto;"
+  decoding="async"
+  loading="eager"
+/>
+{%- endmacro %}
+{% macro apnatva_logo(size=36) -%}
+<svg
+  class="brand-logo"
+  width="{{ size }}"
+  height="{{ size }}"
+  viewBox="0 0 48 48"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-hidden="true"
+>
+  <rect x="3" y="3" width="42" height="42" rx="10" fill="#1E40AF" />
+  <path
+    d="M24 33.8C24 33.8 13.4 27.3 13.4 20.4C13.4 16.8 16.2 14.2 19.5 14.2C21.5 14.2 23 15.2 24 16.8C25 15.2 26.5 14.2 28.5 14.2C31.8 14.2 34.6 16.8 34.6 20.4C34.6 27.3 24 33.8 24 33.8Z"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="2.3"
+    stroke-linejoin="round"
+  />
+  <circle cx="19.8" cy="21" r="1.7" fill="#FFFFFF" />
+  <circle cx="28.2" cy="21" r="1.7" fill="#FFFFFF" />
+  <path d="M21 25.1C22.2 26.3 25.8 26.3 27 25.1" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+</svg>
+{%- endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}APNATVA (अपनात्व) — AI-Coordinated Home Elder Care{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Global Serene WebGL2 Grainient Background -->
+  <div id="apnatvaGrainient" class="grainient-bg" aria-hidden="true">
+    <canvas class="grainient-canvas"></canvas>
+  </div>
+  <div class="grainient-veil" aria-hidden="true"></div>
+
+  <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="app-layer">
+    {% block body %}{% endblock %}
+  </div>
+
+  {% if current_user.is_authenticated and current_user.role == 'elderly' %}
+  <!-- Two-Way Live Notifications Top Banner (Never overlaps SOS or Reminder Card) -->
+  <div id="elderNotifBanner" class="en-banner" hidden role="status" aria-live="polite">
+    <div class="en-banner-body">
+      <div class="en-banner-top">
+        <span id="enBannerBadge" class="chip chip-blue">Update</span>
+        <strong id="enBannerTitle" class="en-banner-title">New update</strong>
+      </div>
+      <p id="enBannerMsg" class="en-banner-msg"></p>
+    </div>
+    <div class="en-banner-actions">
+      <button type="button" id="enListenBtn" class="btn btn-outline btn-sm">🔊 Listen</button>
+      <button type="button" id="enGotItBtn" class="btn btn-primary btn-sm">Got It</button>
+    </div>
+  </div>
+
+  <!-- Phase 5: Global Proactive Smart Reminder Card (Suppressed whenever SOS is active) -->
+  <div id="elderReminderOverlay" class="rem-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="remItemTitle">
+    <div class="rem-card">
+      <div class="rem-top">
+        <div class="rem-badges">
+          <span id="remStageBadge" class="chip chip-blue">Reminder</span>
+          <span id="remTimeBadge" class="chip tabular">—</span>
+        </div>
+        <button type="button" id="remListenBtn" class="btn btn-outline btn-sm">🔊 Listen</button>
+      </div>
+
+      <h2 id="remItemTitle" class="rem-title">—</h2>
+      <p id="remItemMeta" class="rem-meta">—</p>
+      <p id="remSpokenText" class="rem-prompt">—</p>
+
+      <div id="remErrorBanner" class="alert-banner alert-error" hidden role="alert"></div>
+
+      <div class="rem-actions">
+        <button type="button" id="remConfirmBtn" class="rem-btn rem-btn-confirm">✓ Yes, Taken</button>
+        <button type="button" id="remSnoozeBtn" class="rem-btn rem-btn-snooze">⏰ Remind in 5 Min</button>
+        <button type="button" id="remSkipBtn" class="rem-btn rem-btn-skip">⏭ Skip</button>
+      </div>
+      <p id="remSnoozeNote" class="rem-snooze-note"></p>
+    </div>
+  </div>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/grainient.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% if current_user.is_authenticated and current_user.role == 'elderly' %}
+  <script>window.APNATVA_REM_DEFAULT_LANG = {{ current_user.language_pref | tojson }};</script>
+  <script src="{{ url_for('static', filename='js/reminders_elder.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/elder_notifications.js') }}"></script>
+  {% endif %}
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

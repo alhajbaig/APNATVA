@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Talk to APNATVA — Live Voice Assistant{% endblock %}
+
+{% block body %}
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a href="{{ url_for('pages.elderly_dashboard') }}" class="btn btn-outline btn-sm">
+      <span aria-hidden="true">←</span>
+      <span id="liveHomeLabel">Home</span>
+    </a>
+
+    <div class="live-presence-brand">
+      {{ apnatva_wordmark(18) }}
+      <span class="live-presence-sep" aria-hidden="true">·</span>
+      <span id="livePresenceLabel">For {{ friendly_name }}</span>
+    </div>
+
+    <div class="lang-toggle" role="group" aria-label="Language selection">
+      <button type="button" class="lang-btn" data-lang="english">English</button>
+      <button type="button" class="lang-btn" data-lang="hindi">हिंदी</button>
+      <button type="button" class="lang-btn" data-lang="hinglish">Hinglish</button>
+    </div>
+  </div>
+</header>
+
+<main class="live-voice-stage" id="liveVoiceStage" data-state="idle">
+  <div class="live-orb-wrap">
+    <svg class="silence-ring-svg" viewBox="0 0 256 256" aria-hidden="true">
+      <circle class="silence-ring-track" cx="128" cy="128" r="120" />
+      <circle id="silenceRingArc" class="silence-ring-arc" cx="128" cy="128" r="120" />
+    </svg>
+
+    <button
+      type="button"
+      id="liveOrbBtn"
+      class="signal-orb"
+      aria-label="Start talking with APNATVA"
+    >
+      <span
+        aria-hidden="true"
+        class="signal-orb__glow"
+        style="box-shadow: 0 -4cqw 18cqw 2cqw var(--so-high), 0 4cqw 22cqw 3cqw var(--so-low);"
+      ></span>
+      <canvas aria-hidden="true" class="signal-orb__surface"></canvas>
+    </button>
+  </div>
+
+  <!-- Minimal State Pill -->
+  <div id="liveStatePill" class="live-state-pill" role="status" aria-live="polite">Paused</div>
+
+  <!-- Single Crisp Live Caption -->
+  <p id="liveCaption" class="live-caption" aria-live="polite">
+    Tap Start Talking for a hands-free conversation.
+  </p>
+
+  <!-- Live Database Action Confirmation Pill -->
+  <div id="liveActionPill" class="live-action-pill" hidden role="status" aria-live="polite">
+    <span id="liveActionIcon" aria-hidden="true">✓</span>
+    <span id="liveActionText"></span>
+  </div>
+
+  <p id="liveSubHint" class="live-sub-hint" aria-live="off"></p>
+
+  <div class="live-controls">
+    <button type="button" id="startTalkingBtn" class="btn-live-start">
+      <span id="startTalkingLabel">Start Talking</span>
+    </button>
+    <button type="button" id="endCallBtn" class="btn-live-end" hidden>
+      <span id="endCallLabel">End</span>
+    </button>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.APNATVA_LIVE_BOOT = {
+    friendlyName: {{ friendly_name | tojson }},
+    firstName: {{ current_user.short_name.split()[0] | tojson }},
+    defaultLang: {{ current_user.language_pref | tojson }},
+    groqConfigured: {{ groq_configured | tojson }},
+  };
+</script>
+<script src="{{ url_for('static', filename='js/signal-orb.js') }}"></script>
+<script src="{{ url_for('static', filename='js/talk.js') }}?v=voicefix3"></script>
+<script src="{{ url_for('static', filename='js/hey_saathi_wake.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,1868 @@
+{% extends "base.html" %}
+{% block title %}{{ section_meta.title if section_meta else 'Command Center' }} — APNATVA{% endblock %}
+
+{% block body %}
+<div class="cg-mobile-bar">
+  <a href="{{ url_for('pages.caregiver_dashboard') }}" class="brand-link brand-link-wordmark" aria-label="APNATVA Command Center">
+    {{ apnatva_wordmark(20) }}
+  </a>
+  <button type="button" id="mobileMenuBtn" class="btn btn-outline btn-sm" aria-label="Open menu">☰ Menu</button>
+</div>
+<div id="sidebarBackdrop" class="cg-backdrop"></div>
+
+<div class="cg-shell">
+  <!-- Fixed 248px Executive Sidebar -->
+  <aside id="cgSidebar" class="cg-sidebar" aria-label="Caregiver navigation">
+    <a href="{{ url_for('pages.index') }}" class="brand-link brand-link-wordmark brand-link-stack" aria-label="APNATVA Home">
+      {{ apnatva_wordmark(22) }}
+      <span class="brand-sub">Command Center</span>
+    </a>
+
+    <div>
+      <div class="cg-sidebar-section-label">Workspace</div>
+      <nav class="cg-nav" aria-label="Dashboard sections">
+        <a href="{{ url_for('pages.caregiver_dashboard') }}" class="cg-nav-link {{ 'is-active' if active_section == 'overview' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </a>
+        <a href="{{ url_for('pages.caregiver_medicines') }}" class="cg-nav-link {{ 'is-active' if active_section == 'medicines' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+          <span>Medicines &amp; Reminders</span>
+        </a>
+        <a href="{{ url_for('pages.caregiver_routine') }}" class="cg-nav-link {{ 'is-active' if active_section == 'routine' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Schedule &amp; Notes</span>
+        </a>
+        <a href="{{ url_for('pages.caregiver_family') }}" class="cg-nav-link {{ 'is-active' if active_section == 'family' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Family &amp; Handover</span>
+          <span class="cg-nav-badge tabular" id="navFamilyBadge" hidden>0</span>
+        </a>
+        <a href="{{ url_for('pages.caregiver_reports') }}" class="cg-nav-link {{ 'is-active' if active_section in ('reports', 'emergency', 'audit') else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+          <span>Reports &amp; Logs</span>
+        </a>
+      </nav>
+
+      <div class="cg-sidebar-section-label" style="margin-top:16px;">Tools</div>
+      <nav class="cg-nav" aria-label="Caregiver utilities">
+        <a href="{{ url_for('pages.caregiver_analytics') }}" class="cg-nav-link {{ 'is-active' if active_section == 'analytics' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
+          <span>Analytics</span>
+        </a>
+        <a href="{{ url_for('pages.caregiver_notifications') }}" class="cg-nav-link {{ 'is-active' if active_section == 'notifications' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span>Notifications</span>
+          <span class="cg-nav-badge tabular" id="navNotifBadge" hidden>0</span>
+        </a>
+        <a href="{{ url_for('pages.caregiver_access') }}" class="cg-nav-link {{ 'is-active' if active_section == 'access' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>
+          <span>Elder Access &amp; PIN</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="cg-sidebar-elders">
+      <div class="cg-sidebar-section-label">Elders (<span id="elderCountLabel">{{ elders|length }}/{{ max_elders }}</span>)</div>
+      <div id="elderPillsWrap" class="elder-pills-wrap"></div>
+      <button type="button" id="openRegisterElderBtn" class="btn-register-elder">
+        + Register New Elder
+      </button>
+    </div>
+
+    <div class="cg-sidebar-footer">
+      <div class="cg-user-card">
+        <div class="cg-avatar" aria-hidden="true">{{ current_user.short_name[:1] | upper }}</div>
+        <div>
+          <div class="cg-user-name">{{ current_user.name }}</div>
+          <div class="cg-user-role">
+            {{ (caregiver.relationship ~ (' · Primary' if caregiver.is_primary else '')) if caregiver else 'Caregiver' }}
+          </div>
+        </div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-sm" style="width:100%;">Logout</a>
+    </div>
+  </aside>
+
+  <!-- Right Main Area -->
+  <div class="cg-main-wrap">
+    <!-- Clean 60px Top Utility Bar -->
+    <header class="cg-utility-bar">
+      <div class="cg-utility-left">
+        <h1 class="cg-title" id="activeElderHeading">
+          {{ elderly.full_name if elderly else 'No elder registered yet' }}
+        </h1>
+        <button type="button" id="topCopyCodeBtn" class="chip chip-blue tabular" style="cursor:pointer;" title="Copy Login ID">
+          <span id="topLoginCode">{{ elderly.login_code if elderly else '—' }}</span>
+        </button>
+      </div>
+
+      <div class="cg-topbar-actions">
+        <span class="cg-sync-label">
+          <span class="cg-sync-dot" aria-hidden="true"></span>
+          <span id="lastUpdatedLabel">Syncing…</span>
+        </span>
+        <a href="{{ url_for('pages.caregiver_notifications') }}" class="en-bell-btn" aria-label="Notifications" title="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span id="topNotifBadge" class="en-bell-badge tabular" hidden>0</span>
+        </a>
+        <select id="apvPdfDaysSelect" class="form-select" style="width:auto; height:32px; padding:0 24px 0 8px; font-size:0.78rem;" aria-label="Doctor report window">
+          <option value="7">7d</option>
+          <option value="30" selected>30d</option>
+          <option value="90">90d</option>
+        </select>
+        <button type="button" id="apvDownloadPdfBtn" class="btn btn-outline btn-sm">Download Doctor Report (PDF)</button>
+        <button type="button" id="apvScanRxBtn" class="btn btn-outline btn-sm">Scan Prescription</button>
+        <button type="button" id="refreshBtn" class="btn btn-outline btn-sm">↻ Refresh</button>
+        <button type="button" id="openAddModalBtn" class="btn btn-primary btn-sm">+ Add Medicine</button>
+      </div>
+    </header>
+
+    <main class="cg-main" id="overview" data-active-section="{{ active_section or 'overview' }}">
+      <!-- Dedicated Page Header -->
+      <header class="cg-page-header fade-up">
+        <div>
+          <span class="cg-page-kicker">{{ section_meta.title if section_meta else 'Command Center' }}</span>
+          <h2 class="cg-page-title">{{ section_meta.subtitle if section_meta else 'Real-time care coordination' }}</h2>
+        </div>
+        {% if active_section != 'overview' %}
+          <a href="{{ url_for('pages.caregiver_dashboard') }}" class="btn btn-outline btn-sm">← Back to Overview</a>
+        {% endif %}
+      </header>
+
+      <!-- Slim Sticky Amber Banner (persists while an alert is acknowledged but not resolved) -->
+      <div id="sosAckBanner" class="sos-ack-banner" hidden role="status" aria-live="polite">
+        <div class="sos-ack-banner-left">
+          <span class="chip chip-warn">Acknowledged</span>
+          <span id="sosAckBannerText">Alert acknowledged — responding.</span>
+        </div>
+        <div class="sos-ack-banner-actions">
+          <input
+            type="text"
+            id="sosAckResolveNote"
+            class="form-input sos-inline-note"
+            placeholder="Resolution note (optional)"
+          />
+          <button type="button" id="sosAckResolveBtn" class="btn btn-primary btn-sm">Mark Resolved</button>
+        </div>
+      </div>
+
+      <!-- Phase 5: Persistent Missed-Dose Escalation Banner (Amber — distinct from red SOS modal) -->
+      <section id="missedEscalationBanner" class="esc-banner" hidden aria-label="Missed dose escalations" role="region" aria-live="polite">
+        <div class="esc-banner-head">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="chip chip-warn">Missed Dose</span>
+            <strong id="escBannerHeading" class="esc-banner-title">Unanswered reminder needs attention</strong>
+          </div>
+          <span class="chip tabular" id="escCountBadge">0</span>
+        </div>
+        <div id="escCardsList" class="esc-cards-list"></div>
+      </section>
+
+      <!-- Priority 3 Banner: Pending Co-Caregiver Join Request (Primary Only) -->
+      <section id="incomingJoinBanner" class="join-priority-banner" hidden aria-label="Pending co-caregiver requests" role="region" aria-live="polite">
+        <div class="join-banner-info">
+          <span class="chip chip-blue">Join Request</span>
+          <span id="incomingJoinBannerText">A family member requested co-caregiver access.</span>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="joinBannerApproveBtn" class="btn btn-primary btn-sm">Approve</button>
+          <button type="button" id="joinBannerDeclineBtn" class="btn btn-danger-outline btn-sm">Decline</button>
+          <a href="{{ url_for('pages.caregiver_family') }}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+      </section>
+
+      <!-- Zero-Elder Welcome Hub (only shown when caregiver has 0 approved elders) -->
+      {% if active_section == 'overview' and not elderly %}
+      <section class="cg-welcome-hub fade-up" aria-label="Get started">
+        <div class="panel-card cg-welcome-card">
+          <span class="chip chip-blue">New Family</span>
+          <h3>+ Register Your First Elder</h3>
+          <p>Set up a single elder profile, generate a unique <code>APN-XXXX</code> Login ID &amp; 4-digit PIN, and add medicines.</p>
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('openRegisterElderBtn')?.click()">+ Register New Elder</button>
+        </div>
+        <div class="panel-card cg-welcome-card">
+          <span class="chip chip-ok">Existing Family</span>
+          <h3>Link Existing Elder (APN-XXXX)</h3>
+          <p>Already set up by a sibling or spouse? Request approval-gated co-caregiver access with zero duplicate profiles.</p>
+          <a href="{{ url_for('pages.caregiver_family') }}" class="btn btn-outline btn-sm">Request Access →</a>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- 4-Card KPI Strip (shown on Overview) -->
+      <section class="kpi-grid fade-up" aria-label="Daily adherence KPIs" {% if active_section != 'overview' %}hidden{% endif %}>
+        <article class="kpi-card">
+          <div class="kpi-label">Medicines Taken</div>
+          <div class="kpi-value" id="kpiAdherence">—</div>
+          <div class="kpi-sub" id="kpiApprovedMeta">Approved doses today</div>
+          <div class="kpi-bar"><i id="kpiAdherenceBar"></i></div>
+        </article>
+
+        <article class="kpi-card is-amber">
+          <div class="kpi-label">Missed / Escalated</div>
+          <div class="kpi-value" id="kpiSkipped">—</div>
+          <div class="kpi-sub" id="kpiUnreadMeta">0 unread alerts</div>
+        </article>
+
+        <article class="kpi-card is-emerald">
+          <div class="kpi-label">Tasks Completed</div>
+          <div class="kpi-value" id="kpiTaken">—</div>
+          <div class="kpi-sub" id="kpiTasksMeta">Daily routine</div>
+          <div class="kpi-bar"><i id="kpiTakenBar"></i></div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Pending Approvals</div>
+          <div class="kpi-value" id="kpiRemaining">—</div>
+          <div class="kpi-sub" id="kpiPendingApprovalMeta">Drafts &amp; join requests</div>
+        </article>
+      </section>
+
+      <!-- Highlighted Full-Width Live BPM & Heart Rate Analysis Spotlight (Overview) -->
+      {% if active_section == 'overview' %}
+      <section class="panel-card apv-hr-spotlight is-muted fade-up" id="apvHrHeroCard" aria-label="Live Heart Rate &amp; Analysis">
+        <div class="apv-hr-spot-grid">
+          <!-- Left: Live BPM Spotlight -->
+          <div class="apv-hr-spot-live">
+            <div class="apv-hr-hero-head">
+              <div class="apv-hr-title-wrap">
+                <span class="apv-hr-eyebrow">Live Watch Vitals · Real-Time BPM</span>
+                <h2 class="panel-title apv-hr-hero-title">Heart Rate Monitor</h2>
+              </div>
+              <span class="apv-hr-pill is-muted" id="apvHrHeroBadge">No Watch</span>
+            </div>
+            <div id="apvHrHeroBody" class="apv-hr-hero-body">
+              <div class="apv-hr-empty">Connecting to smartwatch telemetry…</div>
+            </div>
+          </div>
+
+          <!-- Right: Embedded 7-Day Heart Rate Analysis -->
+          <div class="apv-hr-spot-analysis">
+            <div class="apv-hr-spot-an-head">
+              <div>
+                <span class="apv-hr-eyebrow">Heart Rate Analysis · 7 Days</span>
+                <h3 class="apv-hr-spot-an-title">Pulse Trends &amp; Zones</h3>
+              </div>
+              <a href="{{ url_for('pages.caregiver_analytics') }}" class="btn btn-outline btn-sm">Full HR Analytics →</a>
+            </div>
+
+            <div class="apv-hr-mini-kpis" aria-label="7-day heart rate summary">
+              <div class="apv-hr-mini-kpi">
+                <span class="apv-hr-mini-lbl">Avg BPM</span>
+                <strong class="apv-hr-mini-val" id="apvOvHrAvg">—</strong>
+              </div>
+              <div class="apv-hr-mini-kpi">
+                <span class="apv-hr-mini-lbl">Resting Est.</span>
+                <strong class="apv-hr-mini-val" id="apvOvHrRest">—</strong>
+              </div>
+              <div class="apv-hr-mini-kpi">
+                <span class="apv-hr-mini-lbl">Min – Max</span>
+                <strong class="apv-hr-mini-val" id="apvOvHrRange">—</strong>
+              </div>
+              <div class="apv-hr-mini-kpi is-alert">
+                <span class="apv-hr-mini-lbl">Alerts</span>
+                <strong class="apv-hr-mini-val" id="apvOvHrAlerts">0</strong>
+              </div>
+            </div>
+
+            <div class="apv-hr-zone-bar apv-hr-ov-bar" id="apvOvHrZoneBar" role="img" aria-label="7-day heart rate zone breakdown"></div>
+            <div class="apv-hr-ov-legend" id="apvOvHrZoneLegend"></div>
+
+            <div class="apv-hr-callout apv-hr-ov-callout" role="status" aria-live="polite">
+              <span class="apv-hr-callout-dot" aria-hidden="true"></span>
+              <span id="apvOvHrInsight">Loading 7-day heart rate analysis…</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- Highlighted "Needs Approval" Drafts Section (shown on Overview & Routine) -->
+      <section id="draftsBanner" class="drafts-banner" hidden aria-label="Drafts needing approval">
+        <div class="drafts-head">
+          <div>
+            <h2 class="panel-title">Needs Approval</h2>
+            <p class="notif-msg">Voice-created requests wait here until approved.</p>
+          </div>
+          <span class="chip chip-warn" id="draftsCountBadge">0 drafts</span>
+        </div>
+        <div id="draftsList" class="drafts-list"></div>
+      </section>
+
+      <!-- Two-Way Live Update Composer (Overview & Routine) -->
+      <section class="panel-card cg-quick-note-card fade-up delay-1" id="quickNoteCard" {% if active_section not in ('overview', 'routine') %}hidden{% endif %} aria-label="Send quick update to elder">
+        <div class="panel-head" style="margin-bottom:10px;">
+          <div>
+            <h2 class="panel-title" id="quickNoteHeading">Send Quick Update to {{ elderly.display_name if elderly else 'Elder' }}</h2>
+            <p class="notif-msg">Delivered live with a soft chime to the elder's screen within 5 seconds.</p>
+          </div>
+          <span class="chip chip-ok tabular" id="quickNoteCharCount">0 / 240</span>
+        </div>
+        <div class="cg-note-presets" role="group" aria-label="Quick message presets">
+          <button type="button" class="cg-preset-pill" data-note-preset="Please drink a glass of warm water.">Please drink water</button>
+          <button type="button" class="cg-preset-pill" data-note-preset="Take a short rest, I am checking on you.">Take a short rest</button>
+          <button type="button" class="cg-preset-pill" data-note-preset="I will call you soon.">I'll call you soon</button>
+        </div>
+        <form id="quickNoteForm" class="cg-note-form">
+          <input
+            type="text"
+            id="quickNoteInput"
+            class="form-input"
+            maxlength="240"
+            placeholder="Write a short warm message (e.g., Drink warm water, I will reach home by 7 PM)"
+            required
+          />
+          <button type="submit" id="quickNoteSendBtn" class="btn btn-primary btn-sm" style="white-space:nowrap;">Send Update →</button>
+        </form>
+      </section>
+
+      <!-- Balanced Overview Split (65% Timeline / 35% Quick Actions & Care Team) + Recent Activity -->
+      {% if active_section == 'overview' %}
+      <section class="cg-overview-split fade-up delay-1" aria-label="Today's snapshot">
+        <article class="panel-card">
+          <div class="panel-head">
+            <h2 class="panel-title">Today's Timeline</h2>
+            <a href="{{ url_for('pages.caregiver_medicines') }}" class="btn btn-outline btn-sm">Manage All →</a>
+          </div>
+          <div id="overviewTimelineList" class="ov-timeline-list">
+            <div class="empty-state"><p>Loading today's medicines and tasks…</p></div>
+          </div>
+        </article>
+
+        <div class="cg-overview-side">
+          <article class="panel-card">
+            <div class="panel-head" style="margin-bottom:10px;">
+              <h2 class="panel-title">Quick Actions</h2>
+            </div>
+            <div class="ov-quick-actions">
+              <button type="button" id="ovRemindMedBtn" class="btn btn-primary btn-sm ov-action-btn">🔔 Remind Medicine Now</button>
+              <a href="{{ url_for('pages.caregiver_routine') }}" class="btn btn-outline btn-sm ov-action-btn">💬 Send Quick Note to Elder</a>
+              <a href="{{ url_for('pages.caregiver_reports') }}" class="btn btn-outline btn-sm ov-action-btn">📄 Generate Daily Summary</a>
+              {% if elderly and elderly.emergency_contact_phone %}
+                <a href="tel:{{ elderly.emergency_contact_phone }}" class="btn btn-outline btn-sm ov-action-btn">📞 Call {{ elderly.display_name }}</a>
+              {% endif %}
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head" style="margin-bottom:10px;">
+              <h2 class="panel-title">Care Team</h2>
+              <a href="{{ url_for('pages.caregiver_family') }}" class="med-cell-sub" style="text-decoration:none; color:var(--brand); font-weight:600;">Manage →</a>
+            </div>
+            <div id="overviewCareTeamMini" class="ov-team-mini">
+              <span class="med-cell-sub">Loading team…</span>
+            </div>
+          </article>
+
+          <article class="panel-card" id="emotionalWellbeingCard" aria-label="Emotional well-being summary">
+            <div class="panel-head" style="margin-bottom:8px;">
+              <h2 class="panel-title">Emotional Well-being</h2>
+              <span class="chip tabular" id="ewStatusChip">7d</span>
+            </div>
+            <div id="ewBody" class="med-cell-sub">Loading voice mood summary…</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel-card fade-up delay-1" style="margin-top:18px;" aria-label="Recent activity">
+        <div class="panel-head">
+          <h2 class="panel-title">Recent Activity</h2>
+          <a href="{{ url_for('pages.caregiver_audit') }}" class="med-cell-sub" style="text-decoration:none; color:var(--brand); font-weight:600;">Full Audit Log →</a>
+        </div>
+        <div id="overviewRecentStrip" class="ov-recent-strip">
+          <p class="notif-msg">Loading latest 5 actions…</p>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- Interactive Caregiver Analytics (<ActivityRibbon />) -->
+      <section id="analytics" class="analytics-section fade-up delay-1" aria-label="Caregiver analytics" {% if active_section != 'analytics' %}hidden{% endif %}>
+        <div class="analytics-head">
+          <div>
+            <h2 class="panel-title" style="font-size:1.05rem;">Care Analytics</h2>
+            <p class="notif-msg">Hover, drag, or use arrow keys to scrub through real SQLite trends.</p>
+          </div>
+          <div class="lang-toggle" role="tablist" aria-label="Analytics metric">
+            <button type="button" class="lang-btn is-active" role="tab" aria-selected="true" data-ar-tab="hourly">Today</button>
+            <button type="button" class="lang-btn" role="tab" aria-selected="false" data-ar-tab="adherence">Adherence</button>
+            <button type="button" class="lang-btn" role="tab" aria-selected="false" data-ar-tab="interactions">Activity</button>
+            <button type="button" class="lang-btn" role="tab" aria-selected="false" data-ar-tab="voice">Voice</button>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <div id="caregiverActivityRibbon"></div>
+          <aside class="panel-card analytics-insights" aria-label="Selected metric insights">
+            <div class="analytics-stat-row">
+              <span class="analytics-stat-lbl">Selected Window</span>
+              <strong class="analytics-stat-val tabular" id="arSelectedLabel">—</strong>
+            </div>
+            <div class="analytics-stat-row">
+              <span class="analytics-stat-lbl">Peak</span>
+              <strong class="analytics-stat-val tabular" id="arPeakVal">—</strong>
+            </div>
+            <div class="analytics-stat-row">
+              <span class="analytics-stat-lbl">Average</span>
+              <strong class="analytics-stat-val tabular" id="arAvgVal">—</strong>
+            </div>
+            <div class="analytics-stat-row">
+              <span class="analytics-stat-lbl">Window Total</span>
+              <strong class="analytics-stat-val tabular" id="arTotalVal">—</strong>
+            </div>
+            <div class="analytics-elder-note">
+              <span class="chip chip-blue" id="arElderBadge">Active elder</span>
+              <span class="notif-msg">Strictly isolated per elder profile.</span>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Unique Interactive <ContextMeter /> Breakdown Studio (Real SQLite Data) -->
+        <div class="care-dials-studio" aria-label="Interactive care budget dials">
+          <div class="care-dials-head">
+            <div>
+              <h3 class="panel-title" style="font-size:1rem;">Care Budget &amp; Breakdown Dials</h3>
+              <p class="notif-msg">Hover any row to light the radial segments. Click to pin and inspect actionable details.</p>
+            </div>
+            <span class="chip chip-ok" id="cmElderChip">Live SQLite</span>
+          </div>
+
+          <div class="care-dials-layout">
+            <div class="care-dials-primary-col">
+              <div class="care-dial-slot">
+                <span class="care-dial-kicker">Daily Completion</span>
+                <div id="cmCompletionMount"></div>
+              </div>
+
+              <div class="care-dials-secondary-grid">
+                <div class="care-dial-slot">
+                  <span class="care-dial-kicker">Phase 5 Reminders</span>
+                  <div id="cmRemindersMount"></div>
+                </div>
+                <div class="care-dial-slot">
+                  <span class="care-dial-kicker">Agent Distribution</span>
+                  <div id="cmAgentsMount"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Contextual Focus Inspector (reacts when you pin any row on any dial) -->
+            <aside class="panel-card dial-inspector-card" id="cmInspectorCard" aria-live="polite">
+              <div class="dial-inspector-top">
+                <span style="display:inline-flex; align-items:center; font-size:0.84rem; font-weight:700; color:var(--ink);">
+                  <span class="dial-inspector-swatch" id="cmInspSwatch"></span>
+                  <span id="cmInspLabel">Today's Care Overview</span>
+                </span>
+                <span class="chip" id="cmInspSource">Daily Budget</span>
+              </div>
+              <div class="dial-inspector-value tabular" id="cmInspValue">—</div>
+              <p class="dial-inspector-note" id="cmInspNote">
+                Click any category in a dial to pin it here and jump directly to the matching workspace page.
+              </p>
+              <div class="dial-inspector-hint">
+                <span id="cmInspTip">Press Esc to collapse an open dial</span>
+                <a href="{{ url_for('pages.caregiver_medicines') }}" class="btn btn-outline btn-sm" id="cmInspCta">View medicines →</a>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Dedicated Heart Rate Analytics Panel -->
+        <section class="panel-card apv-hr-analytics" id="apvHrAnalyticsPanel" aria-label="Heart Rate Analytics">
+          <div class="apv-hr-an-head">
+            <div>
+              <span class="apv-hr-eyebrow">Smartwatch Telemetry</span>
+              <h3 class="panel-title" style="font-size:1.05rem; margin:2px 0 0;">Heart Rate Analytics</h3>
+              <p class="notif-msg" style="margin-top:2px;">Live read-only analysis from recorded smartwatch BPM readings.</p>
+            </div>
+            <div class="apv-hr-range-toggle" role="tablist" aria-label="Heart rate window">
+              <button type="button" class="apv-hr-range-btn" role="tab" aria-selected="false" data-hr-days="1">24h</button>
+              <button type="button" class="apv-hr-range-btn is-active" role="tab" aria-selected="true" data-hr-days="7">7d</button>
+              <button type="button" class="apv-hr-range-btn" role="tab" aria-selected="false" data-hr-days="30">30d</button>
+            </div>
+          </div>
+
+          <div class="apv-hr-kpi-grid" aria-label="Heart rate KPIs">
+            <div class="apv-hr-kpi">
+              <span class="apv-hr-kpi-lbl">Average BPM</span>
+              <strong class="apv-hr-kpi-val" id="apvHrAvgKpi">—</strong>
+              <span class="apv-hr-kpi-sub" id="apvHrRestingSub">Resting est: —</span>
+            </div>
+            <div class="apv-hr-kpi">
+              <span class="apv-hr-kpi-lbl">Min BPM</span>
+              <strong class="apv-hr-kpi-val" id="apvHrMinKpi">—</strong>
+              <span class="apv-hr-kpi-sub">Lowest reading</span>
+            </div>
+            <div class="apv-hr-kpi">
+              <span class="apv-hr-kpi-lbl">Max BPM</span>
+              <strong class="apv-hr-kpi-val" id="apvHrMaxKpi">—</strong>
+              <span class="apv-hr-kpi-sub">Peak reading</span>
+            </div>
+            <div class="apv-hr-kpi is-alert">
+              <span class="apv-hr-kpi-lbl">Alert Events</span>
+              <strong class="apv-hr-kpi-val" id="apvHrAlertsKpi">0</strong>
+              <span class="apv-hr-kpi-sub" id="apvHrAlertsSub">High: 0 · Low: 0</span>
+            </div>
+          </div>
+
+          <div class="apv-hr-an-grid">
+            <div class="apv-hr-chart-box">
+              <div class="apv-hr-box-head">
+                <span class="apv-hr-box-title">Daily Heart Rate Trend</span>
+                <span class="apv-hr-legend-mini">
+                  <i style="background:#2563EB;"></i> Avg
+                  <i style="background:rgba(37,99,235,0.22);"></i> Min–Max
+                </span>
+              </div>
+              <div id="apvHrTrendWrap" class="apv-hr-trend-wrap">
+                <div class="apv-hr-empty">Loading heart rate trend…</div>
+              </div>
+            </div>
+
+            <div class="apv-hr-zones-box">
+              <div class="apv-hr-box-head">
+                <span class="apv-hr-box-title">Heart Rate Zone Breakdown</span>
+                <span class="apv-hr-sub-count" id="apvHrTotalCount">0 readings</span>
+              </div>
+              <div id="apvHrZoneBar" class="apv-hr-zone-bar" role="img" aria-label="Heart rate zones distribution"></div>
+              <div id="apvHrZoneLegend" class="apv-hr-zone-legend"></div>
+            </div>
+          </div>
+
+          <div class="apv-hr-callout" id="apvHrInsightBox" role="status" aria-live="polite">
+            <span class="apv-hr-callout-dot" aria-hidden="true"></span>
+            <span id="apvHrInsightText">Loading clinical summary…</span>
+          </div>
+        </section>
+      </section>
+
+      <!-- Dedicated Full-Width Page Panels (only active_section is shown!) -->
+      {% if active_section in ('reports', 'emergency', 'audit') %}
+      <div class="cg-subtabs fade-up" role="tablist" aria-label="Reports and logs sections">
+        <a href="{{ url_for('pages.caregiver_reports') }}" class="cg-subtab {{ 'is-active' if active_section == 'reports' else '' }}">Daily Reports</a>
+        <a href="{{ url_for('pages.caregiver_emergency') }}" class="cg-subtab {{ 'is-active' if active_section == 'emergency' else '' }}">Emergency History</a>
+        <a href="{{ url_for('pages.caregiver_audit') }}" class="cg-subtab {{ 'is-active' if active_section == 'audit' else '' }}">Audit Log</a>
+      </div>
+      {% endif %}
+      <section class="cg-single-page fade-up delay-1">
+        <!-- 1. Medication Schedule Manager -->
+        <article class="panel-card" id="schedule" {% if active_section != 'medicines' %}hidden{% endif %}>
+          <div class="panel-head">
+            <h2 class="panel-title">Medication Schedule</h2>
+            <span class="panel-count" id="medTableCount">0 items</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Time</th>
+                  <th>Approval</th>
+                  <th>Today</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="medTableBody">
+                <tr><td colspan="5" class="empty-state">Loading schedule…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 2. Daily Tasks & Appointments -->
+        <article class="panel-card" id="routine" {% if active_section != 'routine' %}hidden{% endif %}>
+          <div class="panel-head">
+            <h2 class="panel-title">Daily Tasks &amp; Appointments</h2>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" id="openAddTaskBtn" class="btn btn-outline btn-sm">+ Task</button>
+              <button type="button" id="openAddApptBtn" class="btn btn-outline btn-sm">+ Visit</button>
+              <span class="panel-count" id="routineCount">0 items</span>
+            </div>
+          </div>
+          <div id="routineList" class="notif-list cg-tall-list">
+            <div class="empty-state"><p>No tasks or appointments yet.</p></div>
+          </div>
+        </article>
+
+        <!-- 3. Live Notifications Feed -->
+        <article class="panel-card" id="notifications" {% if active_section != 'notifications' %}hidden{% endif %}>
+          <div class="panel-head">
+            <h2 class="panel-title">Notifications</h2>
+            <span class="panel-count" id="notifUnreadCount">0 unread</span>
+          </div>
+          <div id="notificationsList" class="notif-list cg-tall-list">
+            <div class="empty-state"><p>No alerts right now.</p></div>
+          </div>
+        </article>
+
+        <!-- 4. Agent Audit Log -->
+        <article class="panel-card" id="audit" {% if active_section != 'audit' %}hidden{% endif %}>
+          <div class="panel-head">
+            <h2 class="panel-title">Agent Audit Log</h2>
+            <span class="panel-count">Latest 15</span>
+          </div>
+          <div id="auditList" class="audit-list cg-tall-list">
+            <div class="empty-state"><p>Loading audit log…</p></div>
+          </div>
+        </article>
+
+        <!-- 5. Elder Access & Profile -->
+        <article class="panel-card cg-access-card" id="access" {% if active_section != 'access' %}hidden{% endif %}>
+          <div class="panel-head">
+            <h2 class="panel-title">Elder Access &amp; Profile</h2>
+            <span class="chip chip-ok tabular" id="accessCodeBadge">{{ elderly.login_code if elderly else '—' }}</span>
+          </div>
+          <div id="elderAccessBody">
+            <p class="notif-msg">Select or register an elder to view login ID and reset PIN.</p>
+          </div>
+        </article>
+
+        <!-- 6. Emergency History Panel (Phase 4) -->
+        <section class="panel-card" id="emergency-history" {% if active_section != 'emergency' %}hidden{% endif %}>
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Emergency History</h2>
+              <p class="notif-msg">Chronological log across all linked elders (up to 3).</p>
+            </div>
+            <span class="panel-count" id="sosHistoryCount">0 alerts</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Elder</th>
+                  <th>Source</th>
+                  <th>Reason</th>
+                  <th>Severity</th>
+                  <th>Acknowledged By</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="sosHistoryBody">
+                <tr><td colspan="7" class="empty-state">No emergency alerts recorded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. Family Team, Approval-Gated Co-Caregivers & Shift Handovers (Phase 6) -->
+        <section id="family" class="family-page-stack" {% if active_section != 'family' %}hidden{% endif %}>
+          <article class="panel-card" id="incomingRequestsCard" hidden>
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Incoming Access Requests</h2>
+                <p class="notif-msg">Requesters see zero elder data until you approve.</p>
+              </div>
+              <span class="chip chip-warn" id="incomingRequestsCount">0 pending</span>
+            </div>
+            <div id="incomingRequestsList" class="family-list"></div>
+          </article>
+
+          <div class="family-grid">
+            <article class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">Approved Care Team</h2>
+                <span class="panel-count" id="careTeamCount">0 approved</span>
+              </div>
+              <div id="careTeamList" class="family-list">
+                <div class="empty-state"><p>Loading care team…</p></div>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">Request to Join via APN-XXXX</h2>
+                <span class="chip chip-blue">Approval-Gated</span>
+              </div>
+              <p class="notif-msg" style="margin-bottom:12px;">
+                Enter an existing elder's Login ID to ask their Primary Caregiver for live shared access.
+              </p>
+              <form id="joinRequestForm" class="family-join-form">
+                <div class="form-row-2">
+                  <input id="joinLoginCodeInput" class="form-input tabular" type="text" placeholder="APN-XXXX" required />
+                  <input id="joinRelationshipInput" class="form-input" type="text" value="Family Member" placeholder="Relationship" required />
+                </div>
+                <button type="submit" id="joinRequestSubmitBtn" class="btn btn-primary btn-sm" style="margin-top:8px;">Send Access Request</button>
+              </form>
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+                <span class="cred-label">Your Outgoing Requests</span>
+                <div id="outgoingRequestsList"></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Family Shift Handovers</h2>
+                <p class="notif-msg">Share calm shift updates with approved co-caregivers for the active elder.</p>
+              </div>
+            </div>
+            <form id="handoverForm" class="handover-form">
+              <div class="form-row-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="handoverToSelect">Hand over to</label>
+                  <select id="handoverToSelect" class="form-select">
+                    <option value="all">All approved caregivers</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="handoverNextInput">Next action (optional)</label>
+                  <input id="handoverNextInput" class="form-input" type="text" placeholder="e.g., Check evening BP dose at 8 PM" />
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:10px; margin-bottom:10px;">
+                <label class="form-label" for="handoverSummaryInput">Shift summary *</label>
+                <input id="handoverSummaryInput" class="form-input" type="text" placeholder="e.g., Morning routine smooth, lunch taken on time." required />
+              </div>
+              <button type="submit" id="handoverSubmitBtn" class="btn btn-primary btn-sm">Post Handover</button>
+            </form>
+            <div id="handoversList" class="notif-list" style="margin-top:16px;"></div>
+          </article>
+        </section>
+
+        <!-- 8. Grounded AI Daily Care Reports (Phase 6) -->
+        <section id="reports" class="family-page-stack" {% if active_section != 'reports' %}hidden{% endif %}>
+          <article class="panel-card">
+            <div class="panel-head" style="flex-wrap:wrap; gap:10px;">
+              <div>
+                <h2 class="panel-title">Generate Daily Care Report</h2>
+                <p class="notif-msg">Strictly grounded in real SQLite records for the active elder (Groq AI with deterministic fallback).</p>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input id="reportDateInput" class="form-input tabular" type="date" style="min-height:36px; padding:6px 10px;" />
+                <button type="button" id="generateReportBtn" class="btn btn-primary btn-sm">Generate Report</button>
+              </div>
+            </div>
+            <div id="reportLatestCard" class="report-card">
+              <div class="empty-state"><p>Loading reports…</p></div>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <h2 class="panel-title">Report Archive</h2>
+              <span class="panel-count">Latest 14</span>
+            </div>
+            <div id="reportArchiveList" class="report-archive-list"></div>
+          </article>
+        </section>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- UNIGNORABLE FULL-SCREEN EMERGENCY SOS OVERLAY (Phase 4) -->
+<div
+  id="sosOverlay"
+  class="sos-overlay"
+  hidden
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="sosOverlayTitle"
+>
+  <div class="sos-overlay-card">
+    <div class="sos-overlay-top">
+      <div class="sos-overlay-badges">
+        <span class="chip chip-err">ACTIVE SOS</span>
+        <span class="chip" id="sosOverlaySource">SOS Button</span>
+        <span class="chip chip-warn tabular" id="sosOverlayPagerBadge" hidden>Alert 1 of 1</span>
+      </div>
+      <div class="sos-overlay-top-actions">
+        <button type="button" id="sosMuteBtn" class="btn btn-outline btn-sm">Mute Sound</button>
+      </div>
+    </div>
+
+    <div class="sos-overlay-head">
+      <div>
+        <h2 id="sosOverlayTitle" class="sos-overlay-title">Emergency Alert</h2>
+        <div class="sos-overlay-meta">
+          <span class="chip chip-blue tabular" id="sosOverlayCode">APN-0000</span>
+          <span class="tabular" id="sosOverlayTriggeredAt">—</span>
+          <span class="sos-overlay-timer tabular" id="sosOverlayElapsed">Active for 00:00</span>
+        </div>
+      </div>
+      <div id="sosPagerControls" class="sos-pager-btns" hidden>
+        <button type="button" id="sosPrevAlertBtn" class="btn btn-outline btn-sm" aria-label="Previous alert">← Prev</button>
+        <button type="button" id="sosNextAlertBtn" class="btn btn-outline btn-sm" aria-label="Next alert">Next →</button>
+      </div>
+    </div>
+
+    <div class="sos-overlay-reason" id="sosOverlayMessage">Emergency help requested</div>
+
+    <div class="sos-med-grid">
+      <div class="sos-med-cell">
+        <span class="cred-label">Age</span>
+        <strong class="tabular" id="sosOverlayAge">—</strong>
+      </div>
+      <div class="sos-med-cell">
+        <span class="cred-label">Blood Group</span>
+        <strong id="sosOverlayBlood">—</strong>
+      </div>
+      <div class="sos-med-cell">
+        <span class="cred-label">Medical Notes</span>
+        <strong id="sosOverlayNotes">—</strong>
+      </div>
+      <div class="sos-med-cell">
+        <span class="cred-label">Emergency Contact</span>
+        <a id="sosOverlayPhoneLink" href="#" class="sos-phone-link tabular">—</a>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top: 14px; margin-bottom: 6px;">
+      <label class="form-label" for="sosOverlayNoteInput">Resolution note (optional, used if marking resolved directly)</label>
+      <input id="sosOverlayNoteInput" class="form-input" type="text" placeholder="e.g., Called and confirmed safe" />
+    </div>
+
+    <div id="sosOverlayError" class="alert-banner alert-error" hidden role="alert"></div>
+
+    <div class="sos-overlay-actions">
+      <button type="button" id="sosOverlayAckBtn" class="btn btn-sos-ack btn-lg">
+        Acknowledge — I'm Responding
+      </button>
+      <button type="button" id="sosOverlayResolveBtn" class="btn btn-outline btn-lg">
+        Mark Resolved
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Medicine Modal -->
+<div id="addMedModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="addMedTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="addMedTitle" class="modal-title">Add Medicine</h2>
+      <button type="button" id="closeAddModalBtn" class="modal-close" aria-label="Close">×</button>
+    </div>
+    <form id="addMedForm">
+      <div class="form-group">
+        <label class="form-label" for="medNameInput">Medicine Name *</label>
+        <input class="form-input" id="medNameInput" name="medication_name" type="text" placeholder="e.g., Vitamin B12" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Scheduled Time * (drag, scroll, or arrow keys)</label>
+        <input type="hidden" id="medTimeInput" name="scheduled_time" value="15:00" required />
+        <div class="tw-field-wrap">
+          <div id="medTimeWheelMount"></div>
+          <span class="tw-field-hint tabular" id="medTimeWheelReadout">Selected: 03:00 PM</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="medDosageInput">Dosage *</label>
+        <input class="form-input" id="medDosageInput" name="dosage" type="text" placeholder="500mcg · 1 tab" required />
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="medPurposeInput">Purpose</label>
+          <input class="form-input" id="medPurposeInput" name="purpose" type="text" placeholder="Energy Support" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="medApprovalSelect">Approval Status</label>
+          <select class="form-select" id="medApprovalSelect" name="approval_status">
+            <option value="approved">Approved</option>
+            <option value="pending">Pending review</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="medInstInput">Instructions *</label>
+        <input class="form-input" id="medInstInput" name="instructions" type="text" placeholder="After snack with warm water" required />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelAddModalBtn" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="submit" id="submitAddMedBtn" class="btn btn-primary btn-sm">Save Medicine</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Task Modal -->
+<div id="addTaskModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="addTaskTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="addTaskTitle" class="modal-title">Add Daily Task</h2>
+      <button type="button" id="closeTaskModalBtn" class="modal-close" aria-label="Close">×</button>
+    </div>
+    <form id="addTaskForm">
+      <div class="form-group">
+        <label class="form-label" for="taskTitleInput">Task Title *</label>
+        <input class="form-input" id="taskTitleInput" name="title" type="text" placeholder="Evening terrace walk" required />
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="taskTimeInput">Scheduled Time *</label>
+          <input class="form-input" id="taskTimeInput" name="due_at" type="time" value="17:30" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="taskNotesInput">Notes</label>
+          <input class="form-input" id="taskNotesInput" name="description" type="text" placeholder="15 minutes" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelTaskModalBtn" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Appointment Modal -->
+<div id="addApptModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="addApptTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="addApptTitle" class="modal-title">Add Doctor Visit</h2>
+      <button type="button" id="closeApptModalBtn" class="modal-close" aria-label="Close">×</button>
+    </div>
+    <form id="addApptForm">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="apptDoctorInput">Doctor Name *</label>
+          <input class="form-input" id="apptDoctorInput" name="doctor_name" type="text" placeholder="Dr. Anita Rao" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="apptSpecInput">Specialty</label>
+          <input class="form-input" id="apptSpecInput" name="specialty" type="text" value="General Consultation" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="apptDateTimeInput">Date &amp; Time *</label>
+          <input class="form-input" id="apptDateTimeInput" name="appointment_at" type="datetime-local" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="apptClinicInput">Clinic / Hospital</label>
+          <input class="form-input" id="apptClinicInput" name="clinic_name" type="text" placeholder="Apollo Clinic" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="apptNotesInput">Notes</label>
+        <input class="form-input" id="apptNotesInput" name="notes" type="text" placeholder="Carry prescription folder" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelApptModalBtn" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save Visit</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Strict 3-Step Register New Elder Modal -->
+<div id="registerElderModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="wizardTitle">
+  <div class="modal-card modal-card-wide">
+    <div class="modal-head">
+      <div>
+        <h2 id="wizardTitle" class="modal-title">Register New Elder</h2>
+        <p class="wizard-sub" id="wizardStepSubtitle">Step 1 of 3 · Profile Details (all required)</p>
+      </div>
+      <button type="button" id="closeWizardBtn" class="modal-close" aria-label="Close">×</button>
+    </div>
+
+    <div class="wizard-stepper" aria-hidden="true">
+      <div class="wizard-dot is-active" data-step-dot="1">1. Profile</div>
+      <div class="wizard-dot" data-step-dot="2">2. Medicines</div>
+      <div class="wizard-dot" data-step-dot="3">3. Tasks</div>
+    </div>
+
+    <form id="registerElderForm" novalidate>
+      <div class="wizard-step" data-step="1">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="elFullName">Full Name *</label>
+            <input class="form-input" id="elFullName" type="text" placeholder="Elder's full name" />
+            <span class="field-error" data-werr-for="elFullName"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="elDisplayName">Nickname / Label *</label>
+            <input class="form-input" id="elDisplayName" type="text" placeholder="Preferred name" />
+            <span class="field-error" data-werr-for="elDisplayName"></span>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="elAge">Age (40–120) *</label>
+            <input class="form-input" id="elAge" type="number" min="40" max="120" placeholder="78" />
+            <span class="field-error" data-werr-for="elAge"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="elBlood">Blood Group *</label>
+            <select class="form-select" id="elBlood">
+              <option value="">Select blood group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+            <span class="field-error" data-werr-for="elBlood"></span>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="elLang">Language Preference *</label>
+            <select class="form-select" id="elLang">
+              <option value="">Select language</option>
+              <option value="hinglish">Hinglish</option>
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="en">English</option>
+            </select>
+            <span class="field-error" data-werr-for="elLang"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="elPhone">Emergency Contact (10 digits) *</label>
+            <input class="form-input" id="elPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="9810022222" />
+            <span class="field-error" data-werr-for="elPhone"></span>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="elRelationship">Relationship *</label>
+            <input class="form-input" id="elRelationship" type="text" value="Son" placeholder="Son / Daughter" />
+            <span class="field-error" data-werr-for="elRelationship"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="elPin">Optional Custom PIN (4 digits)</label>
+            <input class="form-input tabular" id="elPin" type="text" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="Unique 4-digit PIN if blank" />
+            <span class="field-error" data-werr-for="elPin"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="elMedical">Medical Notes</label>
+          <input class="form-input" id="elMedical" type="text" placeholder="Hypertension, mild knee pain" />
+        </div>
+      </div>
+
+      <div class="wizard-step" data-step="2" hidden>
+        <p class="notif-msg" style="margin-bottom:10px;">Add at least <strong>1 complete approved medicine</strong> (Name, Dosage, Time, Instructions).</p>
+        <span class="field-error" data-werr-for="medicines" style="margin-bottom:10px;"></span>
+        <div id="wizardMedsWrap" class="dynamic-rows"></div>
+        <button type="button" id="addWizardMedRowBtn" class="btn btn-outline btn-sm" style="margin-top:10px;">+ Add Another Medicine</button>
+      </div>
+
+      <div class="wizard-step" data-step="3" hidden>
+        <p class="notif-msg" style="margin-bottom:10px;">Optional: add daily tasks. Any row kept must include both Title and Time.</p>
+        <span class="field-error" data-werr-for="tasks" style="margin-bottom:10px;"></span>
+        <div id="wizardTasksWrap" class="dynamic-rows"></div>
+        <button type="button" id="addWizardTaskRowBtn" class="btn btn-outline btn-sm" style="margin-top:10px;">+ Add Another Task</button>
+      </div>
+
+      <div class="wizard-footer">
+        <button type="button" id="wizardPrevBtn" class="btn btn-outline btn-sm" hidden>← Back</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" id="wizardCancelBtn" class="btn btn-ghost btn-sm">Cancel</button>
+          <button type="button" id="wizardNextBtn" class="btn btn-primary btn-sm">Next →</button>
+          <button type="submit" id="wizardSubmitBtn" class="btn btn-primary btn-sm" hidden>Create Elder Account</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Credentials Handoff Modal -->
+<div id="handoffModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="handoffTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="chip chip-ok" style="margin-bottom:6px;">Account Ready</span>
+        <h2 id="handoffTitle" class="modal-title">New Elder Account Ready!</h2>
+      </div>
+      <button type="button" id="closeHandoffBtn" class="modal-close" aria-label="Close">×</button>
+    </div>
+    <p class="notif-msg" id="handoffSubtitle" style="margin-bottom:14px;">Share these simple login details for <strong>/auth/elderly/login</strong>.</p>
+    <div class="cred-box">
+      <div class="cred-row">
+        <div>
+          <span class="cred-label">Unique Login ID</span>
+          <strong class="cred-value tabular" id="handoffLoginCode">APN-0000</strong>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="copyCodeBtn">Copy ID</button>
+      </div>
+      <div class="cred-row">
+        <div>
+          <span class="cred-label">Password / PIN</span>
+          <strong class="cred-value tabular" id="handoffPin">0000</strong>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="copyPinBtn">Copy PIN</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="handoffDoneBtn" class="btn btn-primary btn-sm">Done</button>
+    </div>
+  </div>
+</div>
+<div id="cgVoiceRoot"></div>
+<div id="apvOcrModalRoot"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/activity-ribbon.js') }}"></script>
+<script src="{{ url_for('static', filename='js/context-meter.js') }}"></script>
+<script src="{{ url_for('static', filename='js/time-wheel.js') }}"></script>
+<script src="{{ url_for('static', filename='js/caregiver.js') }}"></script>
+<script src="{{ url_for('static', filename='js/family_reports.js') }}"></script>
+<script src="{{ url_for('static', filename='js/signal-orb.js') }}"></script>
+<script src="{{ url_for('static', filename='js/caregiver_voice.js') }}"></script>
+<script src="{{ url_for('static', filename='js/prescription_ocr.js') }}"></script>
+<script src="{{ url_for('static', filename='js/watch_ble.js') }}"></script>
+<style>
+  @keyframes apvHrPulse {
+    0%, 100% { transform: scale(1); }
+    18% { transform: scale(1.2); }
+    35% { transform: scale(0.98); }
+    52% { transform: scale(1.1); }
+    72% { transform: scale(1); }
+  }
+  .apv-hr-hero {
+    border: 1px solid #e2e8f0;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 6px 22px -12px rgba(15, 23, 42, 0.12);
+  }
+  .apv-hr-spotlight {
+    margin-top: 16px;
+    margin-bottom: 18px;
+    padding: 20px 22px;
+    border: 1px solid #dbeafe;
+    border-left: 5px solid #94a3b8;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 60%, #eff6ff 100%);
+    box-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.18);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .apv-hr-spotlight.is-normal {
+    border-color: #a7f3d0;
+    border-left-color: #10B981;
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 65%, #f8fafc 100%);
+  }
+  .apv-hr-spotlight.is-elevated {
+    border-color: #fde68a;
+    border-left-color: #F59E0B;
+    background: linear-gradient(135deg, #ffffff 0%, #fffbeb 65%, #f8fafc 100%);
+  }
+  .apv-hr-spotlight.is-high, .apv-hr-spotlight.is-low {
+    border-color: #fecdd3;
+    border-left-color: #F43F5E;
+    background: linear-gradient(135deg, #ffffff 0%, #fff1f2 65%, #f8fafc 100%);
+    box-shadow: 0 12px 30px -14px rgba(244, 63, 94, 0.28);
+  }
+  .apv-hr-spot-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
+    gap: 22px;
+    align-items: stretch;
+  }
+  .apv-hr-spot-live {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-right: 18px;
+    border-right: 1px solid rgba(148, 163, 184, 0.28);
+  }
+  .apv-hr-spot-analysis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .apv-hr-spot-an-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .apv-hr-spot-an-title {
+    margin: 2px 0 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .apv-hr-mini-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .apv-hr-mini-kpi {
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .apv-hr-mini-kpi.is-alert { border-color: #ffe4e6; background: #fffafb; }
+  .apv-hr-mini-lbl {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+  }
+  .apv-hr-mini-val {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #0F172A;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+  .apv-hr-mini-kpi.is-alert .apv-hr-mini-val { color: #F43F5E; }
+  .apv-hr-ov-bar { height: 14px; margin-bottom: 0; }
+  .apv-hr-ov-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 0.72rem;
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+  }
+  .apv-hr-ov-legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .apv-hr-ov-callout { padding: 9px 12px; font-size: 0.79rem; background: rgba(239, 246, 255, 0.92); }
+  .apv-hr-big-bpm-spot { font-size: 3.1rem !important; }
+  @media (max-width: 980px) {
+    .apv-hr-spot-grid { grid-template-columns: minmax(0, 1fr); }
+    .apv-hr-spot-live { padding-right: 0; padding-bottom: 16px; border-right: 0; border-bottom: 1px solid rgba(148, 163, 184, 0.28); }
+    .apv-hr-mini-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .apv-hr-hero-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .apv-hr-title-wrap { display: flex; flex-direction: column; gap: 1px; }
+  .apv-hr-eyebrow {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #2563EB;
+  }
+  .apv-hr-hero-title { font-size: 1rem; margin: 0; color: #0F172A; }
+  .apv-hr-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .apv-hr-pill.is-normal { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .apv-hr-pill.is-elevated { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .apv-hr-pill.is-high, .apv-hr-pill.is-low { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; }
+  .apv-hr-pill.is-muted { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+  .apv-hr-hero-readout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .apv-hr-bpm-group { display: flex; align-items: center; gap: 10px; }
+  .apv-hr-heart-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .apv-hr-heart-ico.is-normal { background: rgba(16, 185, 129, 0.12); color: #10B981; }
+  .apv-hr-heart-ico.is-elevated { background: rgba(245, 158, 11, 0.14); color: #F59E0B; }
+  .apv-hr-heart-ico.is-high, .apv-hr-heart-ico.is-low { background: rgba(244, 63, 94, 0.14); color: #F43F5E; }
+  .apv-hr-heart-ico.is-muted { background: #f1f5f9; color: #64748b; }
+  .apv-hr-heart-ico.is-beating svg { animation: apvHrPulse var(--apv-beat, 0.85s) ease-in-out infinite; }
+  .apv-hr-big-bpm {
+    font-size: 2.55rem;
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: #0F172A;
+  }
+  .apv-hr-big-bpm.is-normal { color: #047857; }
+  .apv-hr-big-bpm.is-elevated { color: #b45309; }
+  .apv-hr-big-bpm.is-high, .apv-hr-big-bpm.is-low { color: #e11d48; }
+  .apv-hr-big-bpm.is-muted { color: #475569; }
+  .apv-hr-unit { font-size: 0.8rem; font-weight: 700; color: #64748b; margin-left: 3px; }
+  .apv-hr-analysis {
+    margin: 8px 0 10px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.38;
+    color: #334155;
+  }
+  .apv-hr-analysis.is-alert { color: #be123c; font-weight: 600; }
+  .apv-hr-analysis.is-warn { color: #92400e; font-weight: 600; }
+  .apv-hr-conn-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #0F172A;
+    margin-bottom: 8px;
+  }
+  .apv-hr-conn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #94a3b8;
+    flex-shrink: 0;
+  }
+  .apv-hr-conn-dot.is-live { background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+  .apv-hr-conn-dot.is-demo { background: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+  .apv-hr-conn-sep { color: #94a3b8; }
+  .apv-hr-conn-right { margin-left: auto; color: #64748b; font-weight: 500; }
+  .apv-hr-spark {
+    width: 100%;
+    height: 72px;
+    display: block;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+  }
+  .apv-hr-hero-foot {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: #64748b;
+  }
+  .apv-hr-link {
+    color: #2563EB;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .apv-hr-link:hover { text-decoration: underline; }
+  .apv-hr-empty { font-size: 0.8rem; color: #64748b; line-height: 1.45; }
+
+  /* Heart Rate Analytics Section */
+  .apv-hr-analytics {
+    margin-top: 20px;
+    border: 1px solid #e2e8f0;
+    padding: 20px 22px;
+  }
+  .apv-hr-an-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .apv-hr-range-toggle {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    gap: 2px;
+  }
+  .apv-hr-range-btn {
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .apv-hr-range-btn.is-active {
+    background: #0F172A;
+    color: #ffffff;
+  }
+  .apv-hr-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .apv-hr-kpi {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .apv-hr-kpi.is-alert { background: #fffafb; border-color: #ffe4e6; }
+  .apv-hr-kpi-lbl { font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+  .apv-hr-kpi-val { font-size: 1.55rem; font-weight: 800; color: #0F172A; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .apv-hr-kpi.is-alert .apv-hr-kpi-val { color: #F43F5E; }
+  .apv-hr-kpi-sub { font-size: 0.72rem; color: #64748b; }
+  .apv-hr-an-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .apv-hr-chart-box, .apv-hr-zones-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px;
+    background: #ffffff;
+  }
+  .apv-hr-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .apv-hr-box-title { font-size: 0.84rem; font-weight: 700; color: #0F172A; }
+  .apv-hr-sub-count { font-size: 0.74rem; color: #64748b; font-variant-numeric: tabular-nums; }
+  .apv-hr-legend-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.71rem;
+    color: #64748b;
+  }
+  .apv-hr-legend-mini i {
+    display: inline-block;
+    width: 10px;
+    height: 6px;
+    border-radius: 3px;
+  }
+  .apv-hr-trend-svg { width: 100%; height: 180px; display: block; }
+  .apv-hr-zone-bar {
+    height: 18px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 12px;
+    border: 1px solid #e2e8f0;
+  }
+  .apv-hr-zone-seg { height: 100%; transition: width 0.3s ease; }
+  .apv-hr-zone-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .apv-hr-zone-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    font-size: 0.75rem;
+  }
+  .apv-hr-zone-name { display: inline-flex; align-items: center; gap: 6px; color: #334155; font-weight: 600; }
+  .apv-hr-zone-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+  .apv-hr-zone-val { font-weight: 700; color: #0F172A; font-variant-numeric: tabular-nums; }
+  .apv-hr-callout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #0F172A;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .apv-hr-callout-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #2563EB;
+    flex-shrink: 0;
+  }
+  @media (max-width: 900px) {
+    .apv-hr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .apv-hr-an-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+<script>
+(() => {
+  "use strict";
+  const ANALYTICS_URL = {{ url_for('pages.caregiver_analytics') | tojson }};
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const explicitElderId = new URLSearchParams(window.location.search).get("elderly_id");
+  const qs = (extra) => {
+    const p = new URLSearchParams();
+    if (explicitElderId) p.set("elder_id", explicitElderId);
+    if (extra) Object.entries(extra).forEach(([k, v]) => p.set(k, String(v)));
+    const str = p.toString();
+    return str ? `?${str}` : "";
+  };
+  const heartSvg = () =>
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
+  function fmtAgo(sec) {
+    if (sec === null || sec === undefined || Number.isNaN(Number(sec))) return "No timestamp";
+    const s = Math.max(0, Math.round(Number(sec)));
+    if (s < 5) return "Updated just now";
+    if (s < 60) return `Updated ${s}s ago`;
+    const m = Math.floor(s / 60);
+    if (m < 60) return `Updated ${m}m ago`;
+    return `Updated ${Math.floor(m / 60)}h ago`;
+  }
+
+  function classifyBpm(bpm, status, isLive) {
+    if (status === "wrist_sos") return { tone: "high", pill: "Watch SOS", line: "Urgent: Watch SOS triggered — check on the elder immediately.", lineCls: "is-alert" };
+    if (status === "inactivity_alert") return { tone: "elevated", pill: "Check-In Needed", line: "Watch stopped reporting vitals or stayed unchanged — consider a call.", lineCls: "is-warn" };
+    if (!isLive || bpm === null || bpm <= 0) return { tone: "muted", pill: "Offline", line: "Watch is not streaming right now. Last recorded reading shown if available.", lineCls: "" };
+    if (bpm > 120) return { tone: "high", pill: "High Alert · >120", line: "Elevated high BPM detected — consider an immediate check-in call.", lineCls: "is-alert" };
+    if (bpm < 48) return { tone: "low", pill: "Low · <48", line: "Unusually low BPM detected — consider checking on the elder promptly.", lineCls: "is-alert" };
+    if (bpm >= 101) return { tone: "elevated", pill: "Elevated · 101–120", line: "Elevated BPM detected — consider a quick check-in call.", lineCls: "is-warn" };
+    if (bpm < 60) return { tone: "elevated", pill: "Low-Normal · 48–59", line: "Resting pulse is on the lower side · Monitor comfortably.", lineCls: "" };
+    return { tone: "normal", pill: "Normal · 60–100", line: "Stable resting heart rate · Within healthy range.", lineCls: "" };
+  }
+
+  function buildSparkline(history, tone) {
+    const pts = Array.isArray(history) ? history.filter((p) => p && Number(p.bpm) > 0) : [];
+    const w = 280, h = 72, px = 8, py = 8;
+    if (!pts.length) {
+      return `<svg class="apv-hr-spark" viewBox="0 0 ${w} ${h}" aria-label="BPM sparkline">` +
+        `<rect x="${px}" y="22" width="${w - px * 2}" height="28" rx="4" fill="rgba(16,185,129,0.08)" />` +
+        `<text x="${w / 2}" y="40" text-anchor="middle" fill="#94a3b8" font-size="11">Waiting for live BPM readings…</text></svg>`;
+    }
+    const vals = pts.map((p) => Number(p.bpm));
+    const minV = Math.min(44, ...vals) - 4;
+    const maxV = Math.max(124, ...vals) + 4;
+    const span = Math.max(12, maxV - minV);
+    const xOf = (i) => pts.length === 1 ? w / 2 : px + (i / (pts.length - 1)) * (w - px * 2);
+    const yOf = (v) => py + (1 - (v - minV) / span) * (h - py * 2);
+
+    const y100 = yOf(100), y60 = yOf(60);
+    const coords = pts.map((p, i) => [xOf(i), yOf(Number(p.bpm))]);
+    const lineD = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    const areaD = `${lineD} L${coords[coords.length - 1][0].toFixed(1)},${h - 2} L${coords[0][0].toFixed(1)},${h - 2} Z`;
+    const color = tone === "high" || tone === "low" ? "#F43F5E" : tone === "elevated" ? "#F59E0B" : "#10B981";
+    const fill = tone === "high" || tone === "low" ? "rgba(244,63,94,0.14)" : tone === "elevated" ? "rgba(245,158,11,0.15)" : "rgba(16,185,129,0.14)";
+    const last = coords[coords.length - 1];
+
+    return `<svg class="apv-hr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="Last ${pts.length} BPM readings">` +
+      `<rect x="${px}" y="${y100.toFixed(1)}" width="${w - px * 2}" height="${Math.max(4, y60 - y100).toFixed(1)}" fill="rgba(16,185,129,0.09)" />` +
+      `<line x1="${px}" y1="${y100.toFixed(1)}" x2="${w - px}" y2="${y100.toFixed(1)}" stroke="#a7f3d0" stroke-width="0.8" stroke-dasharray="3,3" />` +
+      `<line x1="${px}" y1="${y60.toFixed(1)}" x2="${w - px}" y2="${y60.toFixed(1)}" stroke="#a7f3d0" stroke-width="0.8" stroke-dasharray="3,3" />` +
+      `<path d="${areaD}" fill="${fill}" />` +
+      `<path d="${lineD}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />` +
+      `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.6" fill="${color}" stroke="#ffffff" stroke-width="1.2" />` +
+      `</svg>`;
+  }
+
+  /* 1. Highlighted Live BPM Hero Card */
+  const heroCard = document.getElementById("apvHrHeroCard");
+  const heroBadge = document.getElementById("apvHrHeroBadge");
+  const heroBody = document.getElementById("apvHrHeroBody");
+
+  async function pollHeroVitals() {
+    if (!heroCard || !heroBadge || !heroBody) return;
+    try {
+      const res = await fetch(`/api/caregiver/vitals/latest${qs()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!d || !d.ok) return;
+
+      if (!d.has_data) {
+        heroCard.className = "panel-card apv-hr-spotlight is-muted fade-up";
+        heroBadge.className = "apv-hr-pill is-muted";
+        heroBadge.textContent = "No Watch";
+        heroBody.innerHTML =
+          `<div class="apv-hr-hero-readout"><div class="apv-hr-bpm-group">` +
+          `<span class="apv-hr-heart-ico is-muted">${heartSvg()}</span>` +
+          `<div><span class="apv-hr-big-bpm apv-hr-big-bpm-spot is-muted">—</span><span class="apv-hr-unit">BPM</span></div></div></div>` +
+          `<p class="apv-hr-analysis">No heart rate readings recorded yet. Connect the smartwatch on the Elder Dashboard.</p>` +
+          `<div class="apv-hr-hero-foot"><span>Waiting for pairing</span><span>Real-time updates every 5s</span></div>`;
+        return;
+      }
+
+      const conn = String(d.connection_state || "disconnected");
+      const isLive = conn === "connected" || conn === "simulated";
+      const bpm = d.bpm !== null && d.bpm !== undefined ? Number(d.bpm) : null;
+      const meta = classifyBpm(bpm, String(d.status || "normal"), isLive);
+      const beatSec = bpm && bpm > 0 ? `${(60 / Math.max(40, Math.min(180, bpm))).toFixed(2)}s` : "0.9s";
+      const dev = d.device_name || "Smartwatch";
+      const connLabel = conn === "connected" ? `Connected · ${dev}` : conn === "simulated" ? `Demo · ${dev}` : `Disconnected · ${dev}`;
+      const dotCls = conn === "connected" ? "is-live" : conn === "simulated" ? "is-demo" : "";
+      const batt = d.battery_level !== null && d.battery_level !== undefined
+        ? `<span class="apv-hr-conn-sep">·</span><span>🔋 ${esc(d.battery_level)}%</span>` : "";
+
+      heroCard.className = `panel-card apv-hr-spotlight is-${meta.tone} fade-up`;
+      heroBadge.className = `apv-hr-pill is-${meta.tone}`;
+      heroBadge.textContent = meta.pill;
+      heroBody.innerHTML =
+        `<div class="apv-hr-hero-readout"><div class="apv-hr-bpm-group">` +
+        `<span class="apv-hr-heart-ico is-${meta.tone}${isLive && bpm ? " is-beating" : ""}" style="--apv-beat:${beatSec};">${heartSvg()}</span>` +
+        `<div><span class="apv-hr-big-bpm apv-hr-big-bpm-spot is-${meta.tone}">${bpm !== null ? esc(bpm) : "—"}</span><span class="apv-hr-unit">BPM</span></div></div>` +
+        `<span style="font-size:0.78rem;color:#475569;font-weight:700;">${Number(d.steps || 0).toLocaleString()} steps</span></div>` +
+        `<p class="apv-hr-analysis ${meta.lineCls}">${esc(meta.line)}</p>` +
+        `<div class="apv-hr-conn-strip"><span class="apv-hr-conn-dot ${dotCls}"></span><span>${esc(connLabel)}</span>${batt}<span class="apv-hr-conn-right">${esc(fmtAgo(d.last_seen_seconds_ago))}</span></div>` +
+        `${buildSparkline(d.history, meta.tone)}` +
+        `<div class="apv-hr-hero-foot"><span>Last 20 readings · Green band 60–100 BPM</span><span>Live 5s sync</span></div>`;
+    } catch (_) {}
+  }
+
+  /* 2. Heart Rate Analytics Panel */
+  const anPanel = document.getElementById("apvHrAnalyticsPanel");
+  let activeDays = 7;
+
+  function renderTrendChart(trend) {
+    const wrap = document.getElementById("apvHrTrendWrap");
+    if (!wrap) return;
+    if (!Array.isArray(trend) || !trend.length) {
+      wrap.innerHTML = '<div class="apv-hr-empty" style="padding:48px 12px;text-align:center;">No heart rate readings recorded yet. Connect the smartwatch on the Elder Dashboard.</div>';
+      return;
+    }
+
+    const w = 520, h = 180, padL = 38, padR = 16, padT = 14, padB = 28;
+    const allMin = Math.min(50, ...trend.map((t) => t.min_bpm)) - 5;
+    const allMax = Math.max(115, ...trend.map((t) => t.max_bpm)) + 5;
+    const span = Math.max(20, allMax - allMin);
+    const xOf = (i) => trend.length === 1 ? padL + (w - padL - padR) / 2 : padL + (i / (trend.length - 1)) * (w - padL - padR);
+    const yOf = (v) => padT + (1 - (v - allMin) / span) * (h - padT - padB);
+
+    const gridVals = [48, 60, 80, 100, 120].filter((v) => v >= allMin && v <= allMax);
+    let svg = `<svg class="apv-hr-trend-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Daily Heart Rate Trend">`;
+    // Normal zone band 60-100
+    const y100 = yOf(Math.min(100, allMax)), y60 = yOf(Math.max(60, allMin));
+    svg += `<rect x="${padL}" y="${y100.toFixed(1)}" width="${w - padL - padR}" height="${Math.max(2, y60 - y100).toFixed(1)}" fill="rgba(16,185,129,0.07)" />`;
+    gridVals.forEach((v) => {
+      const y = yOf(v);
+      const stroke = v === 120 ? "#fecdd3" : "#e2e8f0";
+      svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="${stroke}" stroke-width="0.9" stroke-dasharray="3,3" />`;
+      svg += `<text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10">${v}</text>`;
+    });
+
+    if (trend.length === 1) {
+      const t = trend[0];
+      const cx = xOf(0);
+      const yMin = yOf(t.min_bpm), yMax = yOf(t.max_bpm), yAvg = yOf(t.avg_bpm);
+      svg += `<rect x="${(cx - 16).toFixed(1)}" y="${yMax.toFixed(1)}" width="32" height="${Math.max(6, yMin - yMax).toFixed(1)}" rx="8" fill="rgba(37,99,235,0.2)" stroke="#93c5fd" stroke-width="1" />`;
+      svg += `<circle cx="${cx.toFixed(1)}" cy="${yAvg.toFixed(1)}" r="5.5" fill="#2563EB" stroke="#ffffff" stroke-width="1.5"><title>${esc(t.date)}: Avg ${t.avg_bpm} (${t.min_bpm}–${t.max_bpm} BPM)</title></circle>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="#64748b" font-size="10">${esc(t.date.slice(5))}</text>`;
+    } else {
+      const upper = trend.map((t, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(t.max_bpm).toFixed(1)}`).join(" ");
+      const lower = [...trend].reverse().map((t, idx) => {
+        const i = trend.length - 1 - idx;
+        return `L${xOf(i).toFixed(1)},${yOf(t.min_bpm).toFixed(1)}`;
+      }).join(" ");
+      const avgPath = trend.map((t, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(t.avg_bpm).toFixed(1)}`).join(" ");
+      svg += `<path d="${upper} ${lower} Z" fill="rgba(37,99,235,0.16)" />`;
+      svg += `<path d="${avgPath}" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />`;
+      trend.forEach((t, i) => {
+        const cx = xOf(i), cy = yOf(t.avg_bpm);
+        svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.8" fill="#2563EB" stroke="#ffffff" stroke-width="1.2"><title>${esc(t.date)}: Avg ${t.avg_bpm} (${t.min_bpm}–${t.max_bpm} BPM · ${t.count} readings)</title></circle>`;
+        const showLabel = trend.length <= 8 || i === 0 || i === trend.length - 1 || i % Math.ceil(trend.length / 6) === 0;
+        if (showLabel) {
+          svg += `<text x="${cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="#64748b" font-size="10">${esc(t.date.slice(5))}</text>`;
+        }
+      });
+    }
+    svg += "</svg>";
+    wrap.innerHTML = svg;
+  }
+
+  function renderZones(zones, total) {
+    const barEl = document.getElementById("apvHrZoneBar");
+    const legEl = document.getElementById("apvHrZoneLegend");
+    const cntEl = document.getElementById("apvHrTotalCount");
+    if (!barEl || !legEl) return;
+    if (cntEl) cntEl.textContent = `${total} reading${total === 1 ? "" : "s"}`;
+
+    const meta = [
+      { key: "low", name: "Low (<60)", color: "#64748B" },
+      { key: "normal", name: "Normal (60–100)", color: "#10B981" },
+      { key: "elevated", name: "Elevated (101–120)", color: "#F59E0B" },
+      { key: "high", name: "High (>120)", color: "#F43F5E" },
+    ];
+    barEl.innerHTML = total > 0
+      ? meta.map((m) => {
+          const pct = Number((zones && zones[m.key] && zones[m.key].percent) || 0);
+          return pct > 0 ? `<div class="apv-hr-zone-seg" style="width:${pct}%;background:${m.color};" title="${esc(m.name)}: ${pct}%"></div>` : "";
+        }).join("")
+      : "";
+    legEl.innerHTML = meta.map((m) => {
+      const z = (zones && zones[m.key]) || { count: 0, percent: 0 };
+      return `<div class="apv-hr-zone-item"><span class="apv-hr-zone-name"><i class="apv-hr-zone-dot" style="background:${m.color};"></i>${esc(m.name)}</span>` +
+        `<span class="apv-hr-zone-val">${Number(z.percent || 0).toFixed(1)}% <span style="color:#64748b;font-weight:500;">(${z.count || 0})</span></span></div>`;
+    }).join("");
+  }
+
+  async function loadHrAnalytics(days) {
+    if (!anPanel) return;
+    activeDays = days;
+    try {
+      const res = await fetch(`/api/caregiver/vitals/analytics${qs({ days })}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!d || !d.ok) return;
+      const s = d.summary || {};
+      const avgEl = document.getElementById("apvHrAvgKpi");
+      const restEl = document.getElementById("apvHrRestingSub");
+      const minEl = document.getElementById("apvHrMinKpi");
+      const maxEl = document.getElementById("apvHrMaxKpi");
+      const alEl = document.getElementById("apvHrAlertsKpi");
+      const alSub = document.getElementById("apvHrAlertsSub");
+      const insEl = document.getElementById("apvHrInsightText");
+
+      if (avgEl) avgEl.textContent = s.avg_bpm !== null && s.avg_bpm !== undefined ? `${s.avg_bpm}` : "—";
+      if (restEl) restEl.textContent = s.resting_estimate !== null && s.resting_estimate !== undefined ? `Resting est: ${s.resting_estimate} BPM` : "Resting est: —";
+      if (minEl) minEl.textContent = s.min_bpm !== null && s.min_bpm !== undefined ? `${s.min_bpm}` : "—";
+      if (maxEl) maxEl.textContent = s.max_bpm !== null && s.max_bpm !== undefined ? `${s.max_bpm}` : "—";
+      const totalAlerts = Number(s.high_hr_events || 0) + Number(s.low_hr_events || 0);
+      if (alEl) alEl.textContent = String(totalAlerts);
+      if (alSub) alSub.textContent = `High: ${s.high_hr_events || 0} · Low: ${s.low_hr_events || 0}`;
+      if (insEl) insEl.textContent = d.insight || "No heart rate readings recorded yet.";
+
+      renderTrendChart(d.daily_trend || []);
+      renderZones(d.zones || {}, Number(s.total_readings || 0));
+    } catch (_) {}
+  }
+
+  if (anPanel) {
+    anPanel.querySelectorAll("[data-hr-days]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextDays = Number(btn.dataset.hrDays || 7);
+        anPanel.querySelectorAll("[data-hr-days]").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        loadHrAnalytics(nextDays);
+      });
+    });
+    loadHrAnalytics(activeDays);
+    setInterval(() => loadHrAnalytics(activeDays), 30000);
+  }
+
+  async function loadOverviewHrSummary() {
+    const avgEl = document.getElementById("apvOvHrAvg");
+    if (!avgEl) return;
+    try {
+      const res = await fetch(`/api/caregiver/vitals/analytics${qs({ days: 7 })}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!d || !d.ok) return;
+      const s = d.summary || {};
+      const restEl = document.getElementById("apvOvHrRest");
+      const rngEl = document.getElementById("apvOvHrRange");
+      const alEl = document.getElementById("apvOvHrAlerts");
+      const insEl = document.getElementById("apvOvHrInsight");
+      const barEl = document.getElementById("apvOvHrZoneBar");
+      const legEl = document.getElementById("apvOvHrZoneLegend");
+
+      avgEl.textContent = s.avg_bpm !== null && s.avg_bpm !== undefined ? `${s.avg_bpm}` : "—";
+      if (restEl) restEl.textContent = s.resting_estimate !== null && s.resting_estimate !== undefined ? `${s.resting_estimate}` : "—";
+      if (rngEl) rngEl.textContent = s.min_bpm !== null && s.max_bpm !== null && s.min_bpm !== undefined && s.max_bpm !== undefined ? `${s.min_bpm}–${s.max_bpm}` : "—";
+      if (alEl) alEl.textContent = String(Number(s.high_hr_events || 0) + Number(s.low_hr_events || 0));
+      if (insEl) insEl.textContent = d.insight || "No heart rate readings recorded yet.";
+
+      const total = Number(s.total_readings || 0);
+      const zMeta = [
+        { key: "low", name: "Low <60", color: "#64748B" },
+        { key: "normal", name: "Normal 60–100", color: "#10B981" },
+        { key: "elevated", name: "Elevated 101–120", color: "#F59E0B" },
+        { key: "high", name: "High >120", color: "#F43F5E" },
+      ];
+      if (barEl) {
+        barEl.innerHTML = total > 0
+          ? zMeta.map((m) => {
+              const pct = Number((d.zones && d.zones[m.key] && d.zones[m.key].percent) || 0);
+              return pct > 0 ? `<div class="apv-hr-zone-seg" style="width:${pct}%;background:${m.color};" title="${esc(m.name)}: ${pct}%"></div>` : "";
+            }).join("")
+          : "";
+      }
+      if (legEl) {
+        legEl.innerHTML = zMeta.map((m) => {
+          const z = (d.zones && d.zones[m.key]) || { percent: 0, count: 0 };
+          return `<span class="apv-hr-ov-legend-item"><i class="apv-hr-zone-dot" style="background:${m.color};"></i>${esc(m.name)}: ${Number(z.percent || 0).toFixed(0)}%</span>`;
+        }).join("");
+      }
+    } catch (_) {}
+  }
+
+  if (heroCard) {
+    pollHeroVitals();
+    loadOverviewHrSummary();
+    setInterval(pollHeroVitals, 5000);
+    setInterval(loadOverviewHrSummary, 15000);
+  }
+})();
+</script>
+<script>
+(() => {
+  const bodyEl = document.getElementById("ewBody");
+  const chipEl = document.getElementById("ewStatusChip");
+  if (!bodyEl || !chipEl) return;
+
+  const LABELS = {
+    calm: "Calm",
+    happy: "Happy",
+    sad_lonely: "Sad / Lonely",
+    stressed_angry: "Stressed",
+    anxious_fear: "Anxious",
+  };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  async function loadWellbeing() {
+    try {
+      const res = await fetch("/api/caregiver/mood/summary?days=7");
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!d.ok) return;
+      if (!d.model_ready) {
+        chipEl.className = "chip";
+        chipEl.textContent = "Pending";
+        bodyEl.textContent = "Voice mood model is not trained yet.";
+        return;
+      }
+      if (!d.total_samples) {
+        chipEl.className = "chip";
+        chipEl.textContent = "0 checks";
+        bodyEl.textContent = "No voice mood checks logged in the last 7 days.";
+        return;
+      }
+      const dom = LABELS[d.dominant_mood] || d.dominant_mood || "Calm";
+      if (d.wellbeing_alert) {
+        chipEl.className = "chip chip-warn";
+        chipEl.textContent = "Check In";
+      } else {
+        chipEl.className = "chip chip-ok";
+        chipEl.textContent = "Steady";
+      }
+      let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">` +
+        `<strong style="color:var(--ink);">${esc(dom)}</strong>` +
+        `<span class="tabular" style="font-size:0.78rem;">${d.total_samples} voice check${d.total_samples === 1 ? "" : "s"}</span></div>`;
+      if (d.wellbeing_alert) {
+        html += `<p style="margin:0 0 6px;color:var(--warn-ink,#92400e);font-size:0.8rem;">Elevated negative mood or distress signals noticed. Consider a warm check-in call.</p>`;
+      }
+      const snips = Array.isArray(d.concerning_snippets) ? d.concerning_snippets.slice(0, 2) : [];
+      if (snips.length) {
+        html += snips.map((s) =>
+          `<div style="margin-top:6px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:0.76rem;">` +
+          `<strong style="color:${s.risk_level === "high" ? "#991b1b" : "#92400e"};text-transform:uppercase;">${esc(s.risk_level)}</strong> · ${esc(LABELS[s.emotion] || s.emotion)}` +
+          (s.transcript_snippet ? `<div style="margin-top:2px;color:var(--muted);">“${esc(s.transcript_snippet)}”</div>` : "") +
+          `</div>`
+        ).join("");
+      }
+      bodyEl.innerHTML = html;
+    } catch (_) {}
+  }
+
+  loadWellbeing();
+  setInterval(loadWellbeing, 30000);
+})();
+</script>
+{% endblock %}

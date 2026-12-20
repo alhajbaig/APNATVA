@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Medicine Reminders — APNATVA{% endblock %}
+
+{% block body %}
+<header class="navbar">
+  <div class="container container-narrow navbar-inner">
+    <a href="{{ url_for('pages.elderly_dashboard') }}" class="btn btn-outline btn-sm" id="backDashBtn">
+      <span aria-hidden="true">←</span>
+      <span id="backDashLabel">Home</span>
+    </a>
+
+    <div class="lang-toggle" role="group" aria-label="Language selection">
+      <button type="button" class="lang-btn" data-lang="english">English</button>
+      <button type="button" class="lang-btn" data-lang="hindi">हिंदी</button>
+      <button type="button" class="lang-btn" data-lang="hinglish">Hinglish</button>
+    </div>
+  </div>
+</header>
+
+<main class="container container-narrow">
+  <section class="elderly-hero fade-up">
+    <h1 id="medGreetingTitle" class="elderly-greeting">
+      Namaste, {{ current_user.friendly_name }}
+    </h1>
+    <p id="medGreetingSub" class="elderly-sub">Your approved medicines for today.</p>
+  </section>
+
+  <!-- Refined Daily Progress Bar -->
+  <section class="surface-card progress-card fade-up delay-1" aria-label="Daily adherence progress">
+    <div class="progress-head">
+      <div>
+        <h2 id="progressHeadline" class="progress-headline">Loading today's medicines…</h2>
+        <p id="progressSub" class="progress-sub">Checking your caregiver-approved schedule.</p>
+      </div>
+      <span id="progressPill" class="progress-badge">0 / 0</span>
+    </div>
+    <div
+      class="progress-track"
+      role="progressbar"
+      id="progressTrack"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      aria-labelledby="progressHeadline"
+    >
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </section>
+
+  <!-- Medication Cards -->
+  <section id="medicationsList" class="med-list fade-up delay-2" aria-live="polite">
+    <div class="surface-card empty-state">
+      <h3>Loading your reminders…</h3>
+      <p>Just a moment.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Phase 5 + React Bits <TimeWheel />: Medicine Taken Time-Roll Animation -->
+<div id="takenWheelOverlay" class="taken-wheel-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="takenWheelTitle">
+  <div class="taken-wheel-card">
+    <div class="taken-check-ring" aria-hidden="true">✓</div>
+    <h2 id="takenWheelTitle" class="taken-wheel-title">Medicine Taken</h2>
+    <p id="takenWheelMedName" class="taken-wheel-sub">—</p>
+    <div id="takenWheelMount" class="taken-wheel-mount"></div>
+    <div id="takenWheelCaption" class="taken-wheel-caption tabular">Confirmed</div>
+    <button type="button" id="takenWheelDoneBtn" class="btn btn-primary btn-sm" style="margin-top:6px; min-width:120px;">Done</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.APNATVA_ELDERLY_BOOT = {
+    friendlyName: {{ current_user.friendly_name | tojson }},
+    firstName: {{ current_user.short_name.split()[0] | tojson }},
+    defaultLang: {{ current_user.language_pref | tojson }},
+    primaryCaregiver: {{ (primary_caregiver.full_name.split()[0] if primary_caregiver else 'Caregiver') | tojson }},
+  };
+</script>
+<script src="{{ url_for('static', filename='js/time-wheel.js') }}"></script>
+<script src="{{ url_for('static', filename='js/medicines.js') }}"></script>
+<script src="{{ url_for('static', filename='js/hey_saathi_wake.js') }}"></script>
+{% endblock %}

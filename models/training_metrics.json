@@ -1,0 +1,64 @@
+{
+  "model_type": "1D-CNN (TensorFlow/Keras)",
+  "timestamp_ist": "2026-12-19T23:25:14.107195+05:30",
+  "duration_seconds": 380.4,
+  "feature_dim": 182,
+  "sample_rate": 22050,
+  "labels": [
+    "anxious_fear",
+    "calm",
+    "happy",
+    "sad_lonely",
+    "stressed_angry"
+  ],
+  "dataset_counts": {
+    "ravdess_loaded": 1440,
+    "cremad_loaded": 6039,
+    "total_loaded": 7479,
+    "duplicates_ignored": 1440,
+    "unmapped_or_empty_skipped": 1,
+    "corrupt_skipped": 0
+  },
+  "class_distribution": {
+    "anxious_fear": 1224,
+    "calm": 1170,
+    "happy": 1415,
+    "sad_lonely": 1222,
+    "stressed_angry": 2448
+  },
+  "split": {
+    "strategy": "GroupShuffleSplit(test_size=0.20, random_state=42) by actor_id",
+    "train_actors": 78,
+    "test_actors": 20,
+    "actor_overlap": 0,
+    "train_base_clips": 5964,
+    "train_augmented_clips": 17892,
+    "train_total_samples": 23856,
+    "test_clean_clips": 1515
+  },
+  "metrics": {
+    "accuracy": 0.4449,
+    "macro_f1": 0.434,
+    "weighted_f1": 0.4444,
+    "class_wise_f1": {
+      "anxious_fear": 0.3265,
+      "calm": 0.453,
+      "happy": 0.4245,
+      "sad_lonely": 0.4659,
+      "stressed_angry": 0.5
+    }
+  },
+  "artifacts": {
+    "model": "models/apnatva_ser_1dcnn.keras",
+    "scaler": "models/ser_scaler.pkl",
+    "labels": "models/ser_labels.json",
+    "confusion_matrix": "models/confusion_matrix.png",
+    "metrics": "models/training_metrics.json",
+    "raw_cache": "models/ser_raw_cache.npz"
+  },
+  "model_extra": {
+    "epochs_trained": 20,
+    "best_val_accuracy": 0.44755059480667114,
+    "model_path": "models/apnatva_ser_1dcnn.keras"
+  }
+}

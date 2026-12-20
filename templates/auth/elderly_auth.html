@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}Elder Login — APNATVA{% endblock %}
+
+{% block body %}
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a href="{{ url_for('pages.index') }}" class="brand-link brand-link-wordmark brand-link-stack" aria-label="APNATVA Home">
+      {{ apnatva_wordmark(22) }}
+      <span class="brand-sub">Elder Companion</span>
+    </a>
+    <a href="{{ url_for('pages.index') }}" class="btn btn-outline btn-sm">← Back Home</a>
+  </div>
+</header>
+
+<main class="auth-shell">
+  <div class="auth-split fade-up">
+    <aside class="auth-aside">
+      <div>
+        <span class="hero-eyebrow">🌼 Elder Companion</span>
+        <h2>Simple sign-in. Ready for you.</h2>
+        <p>
+          Your family caregiver sets up your medicines, daily schedule, and language—just enter your short Login ID and PIN.
+        </p>
+      </div>
+      <div class="auth-aside-note">
+        No email or setup needed · Calm voice-first experience.
+      </div>
+    </aside>
+
+    <section class="auth-form-panel is-elderly">
+      <h1 class="auth-title">Namaste! Sign in</h1>
+      <p class="auth-subtitle">Enter the Login ID and PIN shared by your caregiver.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="alert-banner alert-info" role="status">
+              <span>{{ msg }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div id="elderLoginError" class="alert-banner alert-error" role="alert" {% if not error %}hidden{% endif %}>
+        <span aria-hidden="true">!</span>
+        <span id="elderLoginErrorText">{{ error or '' }}</span>
+      </div>
+
+      <form id="elderLoginForm" method="post" action="{{ url_for('auth.elderly_login') }}" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Login ID (e.g., APN-XXXX)</label>
+          <input
+            class="form-input tabular"
+            id="email"
+            name="email"
+            type="text"
+            autocomplete="username"
+            placeholder="APN-XXXX"
+            value="{{ email_val or '' }}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <div class="cs-row-meta">
+            <label class="form-label" for="password" style="margin-bottom:0;">4-Digit Numeric PIN</label>
+            <button type="button" id="csMaskToggleBtn" class="cs-mask-toggle">Hide PIN</button>
+          </div>
+
+          <input type="hidden" id="password" name="password" value="" />
+
+          <div id="csPinWrap" class="cs-field-shell" style="margin-top:8px;">
+            <div id="elderPinSlots"></div>
+          </div>
+
+          <div id="legacyPassWrap" hidden style="margin-top:8px;">
+            <input
+              class="form-input"
+              id="legacyPasswordInput"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter password"
+            />
+          </div>
+          <button type="button" id="toggleLegacyPassBtn" class="cs-alt-link">Have a longer password?</button>
+        </div>
+
+        <button type="submit" id="elderSubmitBtn" class="btn btn-primary btn-full">Sign In →</button>
+      </form>
+
+      <p class="auth-switch" style="font-size: 0.96rem;">
+        Your family caregiver sets up your account for you.
+        <br />
+        <a href="{{ url_for('auth.caregiver_signup') }}" style="font-size: 0.9rem;">Caregiver? Start Family Setup →</a>
+      </p>
+    </section>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/code-slots.js') }}"></script>
+<script>
+  (function () {
+    "use strict";
+    const form = document.getElementById("elderLoginForm");
+    const idInput = document.getElementById("email");
+    const hiddenPass = document.getElementById("password");
+    const slotsMount = document.getElementById("elderPinSlots");
+    const csPinWrap = document.getElementById("csPinWrap");
+    const legacyWrap = document.getElementById("legacyPassWrap");
+    const legacyInput = document.getElementById("legacyPasswordInput");
+    const toggleLegacyBtn = document.getElementById("toggleLegacyPassBtn");
+    const maskBtn = document.getElementById("csMaskToggleBtn");
+    const errBox = document.getElementById("elderLoginError");
+    const errText = document.getElementById("elderLoginErrorText");
+    const submitBtn = document.getElementById("elderSubmitBtn");
+
+    let useLegacy = false;
+    let masked = false;
+    let submitting = false;
+
+    function showErr(msg) {
+      if (!errBox || !errText) return;
+      errText.textContent = msg;
+      errBox.hidden = false;
+    }
+    function hideErr() {
+      if (errBox) errBox.hidden = true;
+    }
+
+    const codeSlots = window.createCodeSlots(slotsMount, {
+      length: 4,
+      mask: false,
+      slotSize: 58,
+      gap: 10,
+      radius: 14,
+      rise: 10,
+      cascade: 26,
+      accentColor: "#059669",
+      inkColor: "#1E40AF",
+      slotColor: "#FFFFFF",
+      digitColor: "#0A0F1C",
+      dangerColor: "#BE123C",
+      ariaLabel: "4-digit numeric PIN",
+      onChange: (code) => {
+        if (!useLegacy && hiddenPass) hiddenPass.value = code;
+        if (code.length > 0 && code.length < 4) hideErr();
+      },
+      onComplete: async (code) => {
+        if (useLegacy) return;
+        if (hiddenPass) hiddenPass.value = code;
+        if (idInput && idInput.value.trim().length >= 3) {
+          await attemptLogin(code);
+        }
+      },
+    });
+
+    async function attemptLogin(pinValue) {
+      if (submitting) return;
+      const identifier = (idInput?.value || "").trim();
+      const password = useLegacy ? (legacyInput?.value || "") : (pinValue ?? hiddenPass?.value ?? "");
+
+      if (!identifier) {
+        showErr("Please enter your Login ID (e.g., APN-XXXX) first.");
+        idInput?.focus();
+        return;
+      }
+      if (!password) {
+        showErr("Please enter your 4-digit numeric PIN.");
+        if (!useLegacy) codeSlots?.focus();
+        else legacyInput?.focus();
+        return;
+      }
+
+      submitting = true;
+      hideErr();
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Checking…";
+      }
+
+      try {
+        const res = await fetch("{{ url_for('auth.elderly_login') }}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+          },
+          body: JSON.stringify({ identifier, password }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          const msg = data.error || "Login ID or PIN did not match.";
+          showErr(msg);
+          if (!useLegacy) {
+            codeSlots?.setStatus("error");
+          }
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Sign In →";
+          }
+          submitting = false;
+          return;
+        }
+
+        if (!useLegacy) {
+          codeSlots?.setStatus("success");
+        }
+        if (submitBtn) submitBtn.textContent = "Welcome! Opening…";
+        setTimeout(() => {
+          window.location.href = data.redirect_url || "/elderly/dashboard";
+        }, useLegacy ? 120 : 620);
+      } catch (_) {
+        showErr("Could not reach the server. Please try again.");
+        if (!useLegacy) codeSlots?.setStatus("error");
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In →";
+        }
+        submitting = false;
+      }
+    }
+
+    form?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      attemptLogin();
+    });
+
+    maskBtn?.addEventListener("click", () => {
+      masked = !masked;
+      codeSlots?.setMask(masked);
+      maskBtn.textContent = masked ? "Show PIN" : "Hide PIN";
+    });
+
+    toggleLegacyBtn?.addEventListener("click", () => {
+      useLegacy = !useLegacy;
+      csPinWrap.hidden = useLegacy;
+      maskBtn.hidden = useLegacy;
+      legacyWrap.hidden = !useLegacy;
+      toggleLegacyBtn.textContent = useLegacy ? "Use 4-digit PIN slots instead" : "Have a longer password?";
+      hideErr();
+      if (useLegacy) {
+        legacyInput?.focus();
+      } else {
+        codeSlots?.clear();
+        codeSlots?.focus();
+      }
+    });
+  })();
+</script>
+{% endblock %}

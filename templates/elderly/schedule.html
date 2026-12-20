@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Today's Schedule — APNATVA{% endblock %}
+
+{% block body %}
+<header class="navbar">
+  <div class="container container-narrow navbar-inner">
+    <a href="{{ url_for('pages.elderly_dashboard') }}" class="btn btn-outline btn-sm">
+      <span aria-hidden="true">←</span>
+      <span id="schedBackLabel">Home</span>
+    </a>
+
+    <div class="lang-toggle" role="group" aria-label="Language selection">
+      <button type="button" class="lang-btn" data-lang="english">English</button>
+      <button type="button" class="lang-btn" data-lang="hindi">हिंदी</button>
+      <button type="button" class="lang-btn" data-lang="hinglish">Hinglish</button>
+    </div>
+  </div>
+</header>
+
+<main class="container container-narrow">
+  <section class="elderly-hero fade-up">
+    <h1 id="schedTitle" class="elderly-greeting">Today's Schedule</h1>
+    <p id="schedSubtitle" class="elderly-sub">Your daily routine tasks and upcoming doctor visits.</p>
+  </section>
+
+  <!-- Approved Tasks & Appointments Timeline -->
+  <section id="scheduleTimeline" class="timeline-list fade-up delay-1" aria-live="polite">
+    <div class="surface-card empty-state">
+      <h3>Loading your schedule…</h3>
+      <p>Just a moment.</p>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.APNATVA_SCHED_BOOT = {
+    friendlyName: {{ current_user.friendly_name | tojson }},
+    defaultLang: {{ current_user.language_pref | tojson }},
+  };
+</script>
+<script src="{{ url_for('static', filename='js/schedule.js') }}"></script>
+<script src="{{ url_for('static', filename='js/hey_saathi_wake.js') }}"></script>
+{% endblock %}

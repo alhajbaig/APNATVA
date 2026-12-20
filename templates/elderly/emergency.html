@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Emergency Help (SOS) — APNATVA{% endblock %}
+
+{% block body %}
+<header class="navbar">
+  <div class="container container-narrow navbar-inner">
+    <a href="{{ url_for('pages.elderly_dashboard') }}" class="btn btn-outline btn-sm">
+      <span aria-hidden="true">←</span>
+      <span id="sosBackLabel">Home</span>
+    </a>
+
+    <div class="sos-header-name">
+      {{ current_user.friendly_name }}
+    </div>
+
+    <div class="lang-toggle" role="group" aria-label="Language selection">
+      <button type="button" class="lang-btn" data-lang="english">English</button>
+      <button type="button" class="lang-btn" data-lang="hindi">हिंदी</button>
+      <button type="button" class="lang-btn" data-lang="hinglish">Hinglish</button>
+    </div>
+  </div>
+</header>
+
+<main class="container container-narrow sos-page">
+  <!-- STATE 1: READY + 3-SECOND COUNTDOWN -->
+  <section id="sosReadyView" class="sos-stage fade-up">
+    <div class="sos-heading-wrap">
+      <span class="chip chip-err">Emergency Help</span>
+      <h1 id="sosTitle" class="sos-title">Need help right now?</h1>
+      <p id="sosSubtitle" class="sos-subtitle">
+        Optional: tap a reason below, then press the red SOS button. You will have 3 seconds to cancel.
+      </p>
+    </div>
+
+    <!-- Optional 1-tap localized reason pills -->
+    <div id="sosReasonsWrap" class="sos-reasons" role="group" aria-label="Optional emergency reason"></div>
+
+    <!-- Giant Circular SOS Button with 3s SVG Countdown Ring -->
+    <div class="sos-orb-wrap" id="sosOrbWrap">
+      <svg class="sos-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
+        <circle class="sos-ring-track" cx="120" cy="120" r="110" />
+        <circle id="sosRingArc" class="sos-ring-arc" cx="120" cy="120" r="110" />
+      </svg>
+
+      <button type="button" id="sosTriggerBtn" class="sos-btn" aria-label="Trigger Emergency SOS alert">
+        <span id="sosBtnMain" class="sos-btn-main">SOS</span>
+        <span id="sosBtnSub" class="sos-btn-sub">Tap for help</span>
+      </button>
+    </div>
+
+    <div id="sosCountdownControls" class="sos-cancel-wrap" hidden>
+      <p id="sosCountdownText" class="sos-countdown-text" role="alert" aria-live="assertive">
+        Sending alert in 3…
+      </p>
+      <button type="button" id="sosCancelBtn" class="btn-sos-cancel">Cancel</button>
+    </div>
+
+    <div id="sosErrorBanner" class="alert-banner alert-error" role="alert" hidden style="max-width:460px; margin: 16px auto 0;"></div>
+
+    {% if primary_caregiver and primary_caregiver.phone %}
+      <a href="tel:{{ primary_caregiver.phone }}" class="sos-direct-call">
+        Call {{ primary_caregiver.full_name.split()[0] }} directly · <span class="tabular">{{ primary_caregiver.phone }}</span>
+      </a>
+    {% endif %}
+  </section>
+
+  <!-- STATE 2: ACTIVE ALERT SENT -->
+  <section id="sosActiveView" class="surface-card sos-status-card is-active-alert" hidden aria-live="polite">
+    <div class="sos-status-head">
+      <span class="chip chip-err">Alert Active</span>
+      <span class="sos-elapsed tabular" id="sosActiveElapsed">00:00</span>
+    </div>
+    <h2 id="sosActiveTitle" class="sos-status-title">Alert sent to your caregiver</h2>
+    <p id="sosActiveSub" class="sos-status-sub">
+      Please stay calm and seated. This screen will update the moment your caregiver responds.
+    </p>
+    <div id="sosActiveReason" class="sos-reason-badge"></div>
+    <a id="sosActiveCallBtn" href="#" class="btn-sos-call" hidden>
+      Call Caregiver
+    </a>
+  </section>
+
+  <!-- STATE 3: ACKNOWLEDGED BY CAREGIVER -->
+  <section id="sosAckView" class="surface-card sos-status-card is-ack-alert" hidden aria-live="polite">
+    <div class="sos-status-head">
+      <span class="chip chip-ok">Caregiver Responding</span>
+      <span class="sos-elapsed tabular" id="sosAckElapsed">00:00</span>
+    </div>
+    <h2 id="sosAckTitle" class="sos-status-title">Your caregiver has seen your alert and is responding!</h2>
+    <p id="sosAckSub" class="sos-status-sub">
+      Help is on the way. Stay comfortable right where you are.
+    </p>
+    <a id="sosAckCallBtn" href="#" class="btn-sos-call is-emerald" hidden>
+      Call Caregiver
+    </a>
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.APNATVA_SOS_BOOT = {
+    friendlyName: {{ friendly_name | tojson }},
+    defaultLang: {{ current_user.language_pref | tojson }},
+    caregiverName: {{ (primary_caregiver.full_name if primary_caregiver else '') | tojson }},
+    caregiverPhone: {{ (primary_caregiver.phone if primary_caregiver and primary_caregiver.phone else '') | tojson }},
+  };
+</script>
+<script src="{{ url_for('static', filename='js/emergency_elder.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Caregiver Login' if mode == 'login' else 'One-Time Family Setup' }} — APNATVA{% endblock %}
+
+{% block body %}
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a href="{{ url_for('pages.index') }}" class="brand-link brand-link-wordmark brand-link-stack" aria-label="APNATVA Home">
+      {{ apnatva_wordmark(22) }}
+      <span class="brand-sub">Caregiver Portal</span>
+    </a>
+    <a href="{{ url_for('pages.index') }}" class="btn btn-outline btn-sm">← Back Home</a>
+  </div>
+</header>
+
+<main class="auth-shell">
+  <div class="auth-split {{ 'auth-split-wizard' if mode == 'signup' else '' }} fade-up">
+    <aside class="auth-aside">
+      <div>
+        <span class="chip chip-blue">Family Coordination</span>
+        <h2>{{ 'Quiet oversight for every moment of care.' if mode == 'login' else 'Set up your family once.' }}</h2>
+        <p>
+          {{ 'Manage schedules, approve voice drafts, and receive instant skip alerts.' if mode == 'login' else 'Complete all 4 short steps to generate your elder’s ready-to-use APN-XXXX Login ID and PIN.' }}
+        </p>
+      </div>
+      <div class="auth-aside-note">
+        Up to 3 elderly profiles per caregiver · Strict family isolation.
+      </div>
+    </aside>
+
+    <section class="auth-form-panel">
+      <div class="auth-tabs" role="tablist">
+        <a href="{{ url_for('auth.caregiver_login') }}" class="auth-tab {{ 'is-active' if mode == 'login' else '' }}">Login</a>
+        <a href="{{ url_for('auth.caregiver_signup') }}" class="auth-tab {{ 'is-active' if mode == 'signup' else '' }}">Family Setup</a>
+      </div>
+
+      {% if error %}
+        <div class="alert-banner alert-error" role="alert">{{ error }}</div>
+      {% endif %}
+
+      {% if mode == 'login' %}
+        <h1 class="auth-title">Caregiver Sign In</h1>
+        <p class="auth-subtitle">Access adherence KPIs, schedules, and draft approvals.</p>
+
+        <form method="post" action="{{ url_for('auth.caregiver_login') }}" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input class="form-input" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" value="{{ email_val or '' }}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-input" id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-lg">Open Command Center →</button>
+        </form>
+      {% else %}
+        <div class="cg-mode-tabs" role="tablist" aria-label="Caregiver signup mode">
+          <button type="button" class="cg-mode-tab is-active" id="modeWizardBtn" role="tab" aria-selected="true">Set Up Family + Elder</button>
+          <button type="button" class="cg-mode-tab" id="modeStandaloneBtn" role="tab" aria-selected="false">Join as Co-Caregiver</button>
+        </div>
+
+        <!-- Standalone Caregiver-Only Signup (Phase 6 — no elder required) -->
+        <div id="standaloneContainer" hidden>
+          <h1 class="auth-title">Create Caregiver Account</h1>
+          <p class="auth-subtitle">Sign up first, then request access to an existing elder using their APN-XXXX ID (approval required).</p>
+          <div id="standaloneError" class="alert-banner alert-error" hidden role="alert"></div>
+          <form id="standaloneSignupForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="saName">Full Name *</label>
+              <input class="form-input" id="saName" type="text" placeholder="Your full name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="saEmail">Email Address *</label>
+              <input class="form-input" id="saEmail" type="email" placeholder="you@example.com" required />
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="saPhone">Phone (10 digits) *</label>
+                <input class="form-input tabular" id="saPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="saPassword">Password (6+ chars) *</label>
+                <input class="form-input" id="saPassword" type="password" placeholder="••••••" required />
+              </div>
+            </div>
+            <button type="submit" id="saSubmitBtn" class="btn btn-primary btn-full btn-lg">Create Account &amp; Continue →</button>
+          </form>
+        </div>
+
+        <div id="wizardContainer">
+          <h1 class="auth-title">One-Time Family Setup</h1>
+          <p class="auth-subtitle" id="onboardSubtitle">Step 1 of 4 · Caregiver details (all required)</p>
+
+          <!-- React Bits <Stepper /> — Light Theme with Cobalt Accent -->
+          <div class="stepper stepper--horizontal stepper--framed apn-stepper" id="apnStepper">
+            <div class="stepper__header stepper__header--numbers">
+              <div class="stepper__track" data-layout="row" id="stepperTrack">
+                <span class="stepper__glider" id="stepperGlider" aria-hidden="true"></span>
+
+                <button type="button" class="stepper__segment" data-ob-dot="1" data-status="active" aria-current="step">
+                  <span class="stepper__badge" data-status="active">1</span>
+                  <span class="stepper__text"><span class="stepper__title" data-status="active">Caregiver</span></span>
+                </button>
+                <button type="button" class="stepper__segment" data-ob-dot="2" data-status="upcoming" disabled>
+                  <span class="stepper__badge" data-status="upcoming">2</span>
+                  <span class="stepper__text"><span class="stepper__title" data-status="upcoming">Elder</span></span>
+                </button>
+                <button type="button" class="stepper__segment" data-ob-dot="3" data-status="upcoming" disabled>
+                  <span class="stepper__badge" data-status="upcoming">3</span>
+                  <span class="stepper__text"><span class="stepper__title" data-status="upcoming">Medicines</span></span>
+                </button>
+                <button type="button" class="stepper__segment" data-ob-dot="4" data-status="upcoming" disabled>
+                  <span class="stepper__badge" data-status="upcoming">4</span>
+                  <span class="stepper__text"><span class="stepper__title" data-status="upcoming">Routine</span></span>
+                </button>
+              </div>
+            </div>
+
+            <form id="onboardingForm" class="stepper__body" novalidate>
+              <div class="stepper__viewport" id="stepperViewport" aria-live="polite">
+                <!-- Step 1: Caregiver Details -->
+                <div class="stepper__pane ob-step" data-ob-step="1" tabindex="-1">
+                  <div class="form-group">
+                    <label class="form-label" for="cgName">Full Name *</label>
+                    <input class="form-input" id="cgName" type="text" placeholder="Your full name" />
+                    <span class="field-error" data-err-for="cgName"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cgEmail">Email Address *</label>
+                    <input class="form-input" id="cgEmail" type="email" placeholder="you@example.com" />
+                    <span class="field-error" data-err-for="cgEmail"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cgPassword">Password (min 6 characters) *</label>
+                    <input class="form-input" id="cgPassword" type="password" placeholder="Create a secure password" />
+                    <span class="field-error" data-err-for="cgPassword"></span>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label" for="cgRel">Relationship *</label>
+                      <input class="form-input" id="cgRel" type="text" placeholder="Son / Daughter" />
+                      <span class="field-error" data-err-for="cgRel"></span>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cgPhone">Phone (10 digits) *</label>
+                      <input class="form-input" id="cgPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="9810010002" />
+                      <span class="field-error" data-err-for="cgPhone"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 2: Elder Profile -->
+                <div class="stepper__pane ob-step" data-ob-step="2" tabindex="-1" hidden>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label" for="elName">Elder’s Full Name *</label>
+                      <input class="form-input" id="elName" type="text" placeholder="Elder's full name" />
+                      <span class="field-error" data-err-for="elName"></span>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="elNick">Warm Label / Nickname</label>
+                      <input class="form-input" id="elNick" type="text" placeholder="Preferred warm name" />
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label" for="elAge">Age (40–120) *</label>
+                      <input class="form-input" id="elAge" type="number" min="40" max="120" placeholder="74" />
+                      <span class="field-error" data-err-for="elAge"></span>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="elBlood">Blood Group *</label>
+                      <select class="form-select" id="elBlood">
+                        <option value="">Select blood group</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                      </select>
+                      <span class="field-error" data-err-for="elBlood"></span>
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label" for="elLang">Language Preference *</label>
+                      <select class="form-select" id="elLang">
+                        <option value="">Select language</option>
+                        <option value="hinglish">Hinglish</option>
+                        <option value="hi">हिंदी (Hindi)</option>
+                        <option value="en">English</option>
+                      </select>
+                      <span class="field-error" data-err-for="elLang"></span>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="elEmergency">Emergency Contact (10 digits) *</label>
+                      <input class="form-input" id="elEmergency" type="tel" maxlength="10" inputmode="numeric" placeholder="9810010002" />
+                      <span class="field-error" data-err-for="elEmergency"></span>
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label" for="elPin">Custom PIN (optional, 4 digits)</label>
+                      <input class="form-input tabular" id="elPin" type="text" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="Unique 4-digit PIN if blank" />
+                      <span class="field-error" data-err-for="elPin"></span>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="elMedical">Medical Notes</label>
+                      <input class="form-input" id="elMedical" type="text" placeholder="e.g., Hypertension, diabetes" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 3: Medicines (min 1 complete row) -->
+                <div class="stepper__pane ob-step" data-ob-step="3" tabindex="-1" hidden>
+                  <p class="notif-msg" style="margin-bottom: 12px;">Add at least <strong>1 complete approved medicine</strong> (Name, Dosage, Time, Instructions).</p>
+                  <span class="field-error" data-err-for="medicines" style="margin-bottom: 10px;"></span>
+                  <div id="obMedsWrap" class="dynamic-rows"></div>
+                  <button type="button" id="obAddMedBtn" class="btn btn-outline btn-sm" style="margin-top: 10px;">+ Add Another Medicine</button>
+                </div>
+
+                <!-- Step 4: Daily Routine (any added row must have Title + Time) -->
+                <div class="stepper__pane ob-step" data-ob-step="4" tabindex="-1" hidden>
+                  <p class="notif-msg" style="margin-bottom: 12px;">Optional: add daily routine tasks. Any row you keep must include both Title and Time.</p>
+                  <span class="field-error" data-err-for="tasks" style="margin-bottom: 10px;"></span>
+                  <div id="obTasksWrap" class="dynamic-rows"></div>
+                  <button type="button" id="obAddTaskBtn" class="btn btn-outline btn-sm" style="margin-top: 10px;">+ Add Another Task</button>
+                </div>
+              </div>
+
+              <div class="stepper__footer">
+                <button type="button" id="obPrevBtn" class="stepper__button stepper__button--back" data-hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                  <span>Back</span>
+                </button>
+                <button type="button" id="obNextBtn" class="stepper__button stepper__button--next">
+                  <span>Continue</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <button type="submit" id="obSubmitBtn" class="stepper__button stepper__button--next" hidden>
+                  <span>Complete Setup</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+              </div>
+            </form>
+            <span class="stepper__rim" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div id="onboardingDoneCard" hidden>
+          <span class="chip chip-ok" style="margin-bottom: 10px;">Setup Complete</span>
+          <h1 class="auth-title">Family Account Ready!</h1>
+          <p class="auth-subtitle">Share these credentials so your elder can sign in at <strong>/auth/elderly/login</strong>.</p>
+
+          <div class="cred-box" style="margin-bottom: 20px;">
+            <div class="cred-row">
+              <div>
+                <span class="cred-label">Elder Unique Login ID</span>
+                <strong class="cred-value tabular" id="doneLoginCode">APN-0000</strong>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="doneCopyCodeBtn">Copy ID</button>
+            </div>
+            <div class="cred-row">
+              <div>
+                <span class="cred-label">Elder Password / PIN</span>
+                <strong class="cred-value tabular" id="donePin">0000</strong>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="doneCopyPinBtn">Copy PIN</button>
+            </div>
+          </div>
+
+          <a href="{{ url_for('pages.caregiver_dashboard') }}" class="btn btn-primary btn-full btn-lg">
+            Open Caregiver Command Center →
+          </a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if mode != 'login' %}
+<script src="{{ url_for('static', filename='js/onboarding.js') }}"></script>
+<script>
+  (function () {
+    const wizBtn = document.getElementById("modeWizardBtn");
+    const saBtn = document.getElementById("modeStandaloneBtn");
+    const wizBox = document.getElementById("wizardContainer");
+    const saBox = document.getElementById("standaloneContainer");
+    const saForm = document.getElementById("standaloneSignupForm");
+    const saErr = document.getElementById("standaloneError");
+    const saSubmit = document.getElementById("saSubmitBtn");
+    if (!wizBtn || !saBtn || !wizBox || !saBox) return;
+
+    function setMode(standalone) {
+      wizBox.hidden = standalone;
+      saBox.hidden = !standalone;
+      wizBtn.classList.toggle("is-active", !standalone);
+      saBtn.classList.toggle("is-active", standalone);
+      wizBtn.setAttribute("aria-selected", String(!standalone));
+      saBtn.setAttribute("aria-selected", String(standalone));
+    }
+    wizBtn.addEventListener("click", () => setMode(false));
+    saBtn.addEventListener("click", () => setMode(true));
+
+    saForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (saErr) saErr.hidden = true;
+      if (saSubmit) { saSubmit.disabled = true; saSubmit.textContent = "Creating…"; }
+      try {
+        const res = await fetch("/api/caregiver/signup-standalone", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name: document.getElementById("saName")?.value || "",
+            email: document.getElementById("saEmail")?.value || "",
+            phone: document.getElementById("saPhone")?.value || "",
+            password: document.getElementById("saPassword")?.value || "",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "Signup failed.");
+        window.location.href = data.redirect_url || "/caregiver/family";
+      } catch (err) {
+        if (saErr) { saErr.textContent = err.message; saErr.hidden = false; }
+        if (saSubmit) { saSubmit.disabled = false; saSubmit.textContent = "Create Account & Continue →"; }
+      }
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

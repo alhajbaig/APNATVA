@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block title %}My Home — APNATVA Elder Companion{% endblock %}
+
+{% block body %}
+<header class="navbar">
+  <div class="container container-narrow navbar-inner">
+    <a href="{{ url_for('pages.elderly_dashboard') }}" class="brand-link brand-link-wordmark brand-link-stack" aria-label="APNATVA Home">
+      {{ apnatva_wordmark(22) }}
+      <span class="brand-sub">Elder Companion</span>
+    </a>
+
+    <div class="nav-right">
+      <button type="button" id="elderNotifBellBtn" class="en-bell-btn" aria-label="View updates from caregiver" title="Updates">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span id="elderNotifBellBadge" class="en-bell-badge tabular" hidden>0</span>
+      </button>
+      <div class="lang-toggle" role="group" aria-label="Language selection">
+        <button type="button" class="lang-btn" data-lang="english">English</button>
+        <button type="button" class="lang-btn" data-lang="hindi">हिंदी</button>
+        <button type="button" class="lang-btn" data-lang="hinglish">Hinglish</button>
+      </div>
+      <a href="{{ url_for('pages.index') }}" class="btn btn-outline btn-sm" aria-label="Go to main landing page">← Main Page</a>
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-sm">Logout</a>
+    </div>
+  </div>
+</header>
+
+<main class="container container-narrow">
+  <section class="elderly-hero fade-up">
+    <h1 id="dashGreeting" class="elderly-greeting">
+      Good day, {{ current_user.friendly_name }}
+    </h1>
+    <p id="dashSubtitle" class="elderly-sub">Everything is calm and ready for you.</p>
+  </section>
+
+  <!-- Dignified 2×2 High-Contrast Grid -->
+  <section class="bento-2x2 fade-up delay-1" aria-label="Main actions">
+    <a href="{{ url_for('pages.elderly_medicines') }}" class="elder-tile is-active is-med">
+      <div class="tile-head">
+        <div class="tile-icon" aria-hidden="true">💊</div>
+        {% if summary.total == 0 %}
+          <span class="tile-pill tile-pill-muted" id="medCountPill">No meds yet</span>
+        {% elif summary.unconfirmed == 0 %}
+          <span class="tile-pill tile-pill-emerald" id="medCountPill">All taken</span>
+        {% else %}
+          <span class="tile-pill tile-pill-amber tabular" id="medCountPill">{{ summary.unconfirmed }} remaining</span>
+        {% endif %}
+      </div>
+      <div>
+        <h2 class="tile-title" id="tileMedTitle">Medicine Reminders</h2>
+        <p class="tile-desc" id="tileMedDesc">Listen to today's doses and tap Yes or Skip.</p>
+      </div>
+    </a>
+
+    <a href="{{ url_for('pages.elderly_talk') }}" class="elder-tile is-active is-talk">
+      <div class="tile-head">
+        <div class="tile-icon tile-icon-orb" aria-hidden="true">
+          <div id="dashMiniOrb" class="signal-orb signal-orb-tile">
+            <span aria-hidden="true" class="signal-orb__glow" style="box-shadow: 0 -4cqw 18cqw 2cqw var(--so-high), 0 4cqw 22cqw 3cqw var(--so-low);"></span>
+            <canvas aria-hidden="true" class="signal-orb__surface"></canvas>
+          </div>
+        </div>
+        <span class="tile-pill tile-pill-emerald" id="voiceReadyPill">
+          <span class="tile-live-dot" aria-hidden="true"></span>
+          Voice ready
+        </span>
+      </div>
+      <div>
+        <h2 class="tile-title tile-title-logo" id="tileTalkTitle">Talk to {{ apnatva_wordmark(20) }}</h2>
+        <p class="tile-desc" id="tileTalkDesc">Hands-free conversation with noise filtering.</p>
+      </div>
+    </a>
+
+    <a href="{{ url_for('pages.elderly_schedule') }}" class="elder-tile is-active is-sched">
+      <div class="tile-head">
+        <div class="tile-icon" aria-hidden="true">📅</div>
+        {% if schedule_count > 0 %}
+          <span class="tile-pill tile-pill-blue tabular" id="scheduleCountPill">{{ schedule_count }} upcoming</span>
+        {% else %}
+          <span class="tile-pill tile-pill-emerald" id="scheduleCountPill">All clear</span>
+        {% endif %}
+      </div>
+      <div>
+        <h2 class="tile-title" id="tileSchedTitle">Today's Schedule</h2>
+        <p class="tile-desc" id="tileSchedDesc">Daily routine tasks and doctor visits.</p>
+      </div>
+    </a>
+
+    <a href="{{ url_for('pages.elderly_emergency') }}" class="elder-tile is-active is-emergency">
+      <div class="tile-head">
+        <div class="tile-icon" aria-hidden="true">🚨</div>
+        <span class="tile-pill tile-pill-crimson">Ready</span>
+      </div>
+      <div>
+        <h2 class="tile-title" id="tileSosTitle">Emergency Help</h2>
+        <p class="tile-desc" id="tileSosDesc">One-tap SOS alert to notify your caregiver immediately.</p>
+      </div>
+    </a>
+  </section>
+
+  <section class="reassurance-strip fade-up delay-2" aria-live="polite">
+    <span id="reassuranceText">
+      {% if summary.total == 0 %}
+        Approved medicines will appear here once configured by your caregiver.
+      {% else %}
+        You have taken <strong class="tabular">{{ summary.confirmed }} of {{ summary.total }}</strong> approved medicines today.
+      {% endif %}
+    </span>
+    <span style="font-size: 0.86rem; color: var(--muted);">Human-approved · Voice-first care</span>
+  </section>
+
+  <!-- Compact Smartwatch Live Monitor (Web Bluetooth + Demo Fallback) -->
+  <section id="watchElderCard" class="surface-card fade-up delay-2" data-elder-id="{{ elderly.id if elderly else '' }}" aria-label="Smartwatch Live Monitor" style="margin-bottom:18px; padding:18px 20px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h2 class="panel-title" style="font-size:1.05rem; margin:0;">Smartwatch Live Monitor</h2>
+        <span id="watchElderStatusPill" class="chip">Not Connected</span>
+        <span id="watchElderBatteryPill" class="chip" hidden>—</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="watchElderHeart" class="apv-watch-heart is-muted" aria-hidden="true"></span>
+        <span style="display:inline-flex; align-items:baseline; gap:4px;">
+          <strong id="watchElderBpm" class="apv-watch-bpm is-muted">—</strong>
+          <span style="font-size:0.8rem; color:var(--muted); font-weight:600;">BPM</span>
+        </span>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <button type="button" id="watchConnectBtn" class="btn btn-primary btn-sm">Connect Watch (BLE)</button>
+      <button type="button" id="watchDisconnectBtn" class="btn btn-outline btn-sm" hidden>Disconnect</button>
+      <button type="button" id="watchDemoToggleBtn" class="btn btn-outline btn-sm">Live Vitals Stream / Demo Pulse</button>
+      <button type="button" id="watchSosBtn" class="btn btn-sm apv-watch-sos-btn" style="margin-left:auto;">Watch SOS</button>
+    </div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:10px;">
+      <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--muted); cursor:pointer;">
+        <input type="checkbox" id="watchAllDevicesToggle" />
+        All Nearby BLE Devices (Fire-Boltt / Da Fit)
+      </label>
+      <div id="watchDemoControls" hidden style="align-items:center; gap:6px;">
+        <button type="button" id="watchDemoSpikeBtn" class="btn btn-outline btn-sm" style="font-size:0.74rem; padding:4px 8px;">Spike 138</button>
+        <button type="button" id="watchDemoLowBtn" class="btn btn-outline btn-sm" style="font-size:0.74rem; padding:4px 8px;">Low 42</button>
+      </div>
+    </div>
+
+    <p id="watchElderNote" style="margin:8px 0 0; font-size:0.78rem; color:var(--muted);">
+      Disconnect your watch from the Da Fit phone app briefly, then tap Connect Watch (BLE).
+    </p>
+  </section>
+
+  <!-- Live Updates from Caregiver Card -->
+  <section id="elderUpdatesSection" class="surface-card en-updates-card fade-up delay-2" aria-label="Updates from caregiver">
+    <div class="en-updates-head">
+      <h2 id="elderUpdatesHeading" class="panel-title" style="font-size:1.05rem;">Updates from Caregiver</h2>
+      <button type="button" id="elderMarkAllReadBtn" class="btn btn-outline btn-sm" hidden>Mark all read</button>
+    </div>
+    <div id="elderUpdatesList" class="en-updates-list">
+      <div class="en-empty">Checking for updates…</div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/signal-orb.js') }}"></script>
+<script>
+  (function () {
+    const LOGO_URL = {{ url_for('static', filename='img/apnatva-logo.png') | tojson }};
+    const TALK_LOGO_HTML = `Talk to <img src="${LOGO_URL}" alt="APNATVA" class="brand-wordmark-img brand-wordmark-inline" style="height: 20px; width: auto;" />`;
+
+    const BASE_NAME = {{ current_user.short_name.split()[0] | tojson }};
+    const DB_LANG = {{ current_user.language_pref | tojson }};
+    let TAKEN = {{ summary.confirmed | tojson }};
+    let TOTAL = {{ summary.total | tojson }};
+    let REMAINING = {{ summary.unconfirmed | tojson }};
+
+    function greetWord(lang) {
+      const h = new Date().getHours();
+      if (lang === "hindi") return h < 12 ? "सुप्रभात" : h < 17 ? "नमस्ते" : "शुभ संध्या";
+      return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    }
+
+    const COPY = {
+      english: {
+        sub: "Everything is calm and ready for you.",
+        medTitle: "Medicine Reminders",
+        medDesc: "Listen to today's doses and tap Yes or Skip.",
+        talkTitle: TALK_LOGO_HTML,
+        talkDesc: "Hands-free conversation with noise filtering.",
+        schedTitle: "Today's Schedule",
+        schedDesc: "Daily routine tasks and doctor visits.",
+        voiceReady: "Voice ready",
+        noMeds: "No meds yet",
+        rem: (n) => `${n} remaining`,
+        done: "All taken",
+        summary: (t, tot) =>
+          tot === 0
+            ? "Approved medicines will appear here once configured by your caregiver."
+            : `You have taken <strong class="tabular">${t} of ${tot}</strong> approved medicines today.`,
+      },
+      hindi: {
+        sub: "सब कुछ शांत और आपके लिए तैयार है।",
+        medTitle: "दवा अनुस्मारक",
+        medDesc: "आज की दवाइयाँ सुनें और हाँ या बाद में चुनें।",
+        talkTitle: "अपनात्व से बात करें",
+        talkDesc: "शोर फ़िल्टर के साथ सहज बातचीत।",
+        schedTitle: "आज की दिनचर्या",
+        schedDesc: "दैनिक कार्य और डॉक्टर मुलाकातें।",
+        voiceReady: "आवाज़ तैयार",
+        noMeds: "कोई दवा नहीं",
+        rem: (n) => `${n} बाकी`,
+        done: "सब पूरी",
+        summary: (t, tot) =>
+          tot === 0
+            ? "स्वीकृत दवाइयाँ यहाँ दिखाई देंगी।"
+            : `आपने आज <strong class="tabular">${tot} में से ${t}</strong> दवाइयाँ ले ली हैं।`,
+      },
+      hinglish: {
+        sub: "Sab kuch shaant aur aapke liye tayyar hai.",
+        medTitle: "Medicine Reminders",
+        medDesc: "Aaj ki dawaiyaan sunein aur Yes ya Skip tap karein.",
+        talkTitle: TALK_LOGO_HTML,
+        talkDesc: "Noise filtering ke saath hands-free baat.",
+        schedTitle: "Today's Schedule",
+        schedDesc: "Daily tasks aur doctor visits.",
+        voiceReady: "Voice ready",
+        noMeds: "No meds yet",
+        rem: (n) => `${n} remaining`,
+        done: "All taken",
+        summary: (t, tot) =>
+          tot === 0
+            ? "Caregiver approve karne ke baad dawaiyaan yahan dikhengi."
+            : `Aapne aaj <strong class="tabular">${t} of ${tot}</strong> approved dawaiyaan le li hain.`,
+      },
+    };
+
+    let lang = localStorage.getItem("apnatva_language_pref") || DB_LANG || "hinglish";
+    if (!COPY[lang]) lang = "hinglish";
+
+    function apply(l) {
+      lang = l;
+      const c = COPY[l];
+      const sal = l === "hindi" ? `${BASE_NAME} जी` : `${BASE_NAME} Ji`;
+      document.getElementById("dashGreeting").textContent = `${greetWord(l)}, ${sal}`;
+      document.getElementById("dashSubtitle").textContent = c.sub;
+      document.getElementById("tileMedTitle").textContent = c.medTitle;
+      document.getElementById("tileMedDesc").textContent = c.medDesc;
+      document.getElementById("tileTalkTitle").innerHTML = c.talkTitle;
+      document.getElementById("tileTalkDesc").textContent = c.talkDesc;
+      document.getElementById("tileSchedTitle").textContent = c.schedTitle;
+      document.getElementById("tileSchedDesc").textContent = c.schedDesc;
+      document.getElementById("reassuranceText").innerHTML = c.summary(TAKEN, TOTAL);
+      const pill = document.getElementById("medCountPill");
+      if (pill) {
+        if (TOTAL === 0) {
+          pill.className = "tile-pill tile-pill-muted";
+          pill.textContent = c.noMeds;
+        } else if (REMAINING === 0) {
+          pill.className = "tile-pill tile-pill-emerald";
+          pill.textContent = c.done;
+        } else {
+          pill.className = "tile-pill tile-pill-amber tabular";
+          pill.textContent = c.rem(REMAINING);
+        }
+      }
+      const vp = document.getElementById("voiceReadyPill");
+      if (vp) vp.innerHTML = `<span class="tile-live-dot" aria-hidden="true"></span>${c.voiceReady}`;
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        const active = b.dataset.lang === l;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const next = btn.dataset.lang;
+        localStorage.setItem("apnatva_language_pref", next);
+        apply(next);
+        try {
+          await fetch("/api/user/language", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ language_pref: next }),
+          });
+        } catch (_) {}
+      });
+    });
+
+    apply(lang);
+
+    async function refreshMedSummary() {
+      try {
+        const res = await fetch("/api/medicines", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.ok || !data.summary) return;
+        const nextT = Number(data.summary.confirmed || 0);
+        const nextTot = Number(data.summary.total || 0);
+        const nextR = Number(data.summary.unconfirmed || 0);
+        if (nextT !== TAKEN || nextTot !== TOTAL || nextR !== REMAINING) {
+          TAKEN = nextT;
+          TOTAL = nextTot;
+          REMAINING = nextR;
+          apply(lang);
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener("apnatva:elder-notification", (e) => {
+      const t = (e.detail && e.detail.notif_type) || "";
+      if (t === "medicine_added" || t === "medicine_updated" || t === "draft_approved") {
+        refreshMedSummary();
+      }
+    });
+    setInterval(refreshMedSummary, 5000);
+
+    const dashOrbEl = document.getElementById("dashMiniOrb");
+    if (dashOrbEl && typeof window.createSignalOrb === "function") {
+      const dashOrb = window.createSignalOrb(dashOrbEl, {
+        state: "idle",
+        color: "#2852f5",
+        highlight: "#7ec9ff",
+        speed: 0.85,
+        followPointer: true,
+      });
+      if (dashOrb) window.addEventListener("beforeunload", () => dashOrb.destroy());
+    }
+  })();
+</script>
+<script src="{{ url_for('static', filename='js/hey_saathi_wake.js') }}"></script>
+<script src="{{ url_for('static', filename='js/watch_ble.js') }}"></script>
+{% endblock %}

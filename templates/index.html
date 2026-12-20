@@ -1,0 +1,448 @@
+{% extends "base.html" %}
+{% block title %}APNATVA (अपनात्व) — Calm, Voice-First Home Elder Care{% endblock %}
+
+{% block body %}
+<header class="pn-header">
+  <div class="container pn-header-inner">
+    <nav
+      id="apnatvaPillNav"
+      class="pill-nav"
+      data-layout="split"
+      data-items="pill"
+      aria-label="Primary navigation"
+    >
+      <span class="pill-nav__logo pill-nav__logo--wordmark pill-nav__surface">
+        <a href="{{ url_for('pages.index') }}" class="pill-nav__logo-link pill-nav__logo-link--wordmark" aria-label="APNATVA Home">
+          {{ apnatva_wordmark(18) }}
+        </a>
+        <span class="pill-nav__rim" aria-hidden="true"></span>
+      </span>
+
+      <div class="pill-nav__bar pill-nav__surface">
+        <div class="pill-nav__track">
+          <ul class="pill-nav__list">
+            <li class="pill-nav__slot">
+              <a href="#problems" class="pill-nav__item" aria-current="page">
+                <span class="pill-nav__fill" aria-hidden="true"></span>
+                <span class="pill-nav__face">Why Us</span>
+                <span class="pill-nav__face-alt" aria-hidden="true">Why Us</span>
+              </a>
+            </li>
+            <li class="pill-nav__slot">
+              <a href="#features" class="pill-nav__item">
+                <span class="pill-nav__fill" aria-hidden="true"></span>
+                <span class="pill-nav__face">Features</span>
+                <span class="pill-nav__face-alt" aria-hidden="true">Features</span>
+              </a>
+            </li>
+            <li class="pill-nav__slot">
+              <a href="#voice" class="pill-nav__item">
+                <span class="pill-nav__fill" aria-hidden="true"></span>
+                <span class="pill-nav__face">Voice</span>
+                <span class="pill-nav__face-alt" aria-hidden="true">Voice</span>
+              </a>
+            </li>
+            <li class="pill-nav__slot">
+              <a href="#brand" class="pill-nav__item">
+                <span class="pill-nav__fill" aria-hidden="true"></span>
+                <span class="pill-nav__face">Brand</span>
+                <span class="pill-nav__face-alt" aria-hidden="true">Brand</span>
+              </a>
+            </li>
+          </ul>
+          <span class="pill-nav__dot" aria-hidden="true"></span>
+        </div>
+        <span class="pill-nav__rim" aria-hidden="true"></span>
+      </div>
+
+      <button
+        type="button"
+        class="pill-nav__toggle pill-nav__surface"
+        aria-expanded="false"
+        aria-controls="pillNavMobilePanel"
+        aria-label="Open menu"
+      >
+        <span class="pill-nav__burger" aria-hidden="true">
+          <span class="pill-nav__line pill-nav__line--top"></span>
+          <span class="pill-nav__line pill-nav__line--bottom"></span>
+        </span>
+        <span class="pill-nav__rim" aria-hidden="true"></span>
+      </button>
+
+      <div id="pillNavMobilePanel" class="pill-nav__panel pill-nav__surface" hidden>
+        <ul class="pill-nav__menu">
+          <li><a href="#problems" class="pill-nav__row" aria-current="page">Why Us</a></li>
+          <li><a href="#features" class="pill-nav__row">Features</a></li>
+          <li><a href="#voice" class="pill-nav__row">Voice</a></li>
+          <li><a href="#brand" class="pill-nav__row">Brand</a></li>
+        </ul>
+        <span class="pill-nav__rim" aria-hidden="true"></span>
+      </div>
+    </nav>
+
+    <div class="nav-right pn-actions">
+      <div id="systemStatusPill" class="status-pill pn-status" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="systemStatusText">Checking…</span>
+      </div>
+      {% if current_user.is_authenticated %}
+        <a
+          href="{{ url_for('pages.elderly_dashboard') if current_user.role == 'elderly' else url_for('pages.caregiver_dashboard') }}"
+          class="btn btn-primary btn-sm pn-cta"
+        >
+          Open Workspace
+        </a>
+      {% else %}
+        <a href="{{ url_for('auth.elderly_login') }}" class="btn btn-outline btn-sm pn-cta">Elder Sign In</a>
+        <a href="{{ url_for('auth.caregiver_login') }}" class="btn btn-primary btn-sm pn-cta">Caregiver Portal</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main class="lp-main">
+  {% if access_error %}
+    <div class="container" style="padding-top: 20px;">
+      <div class="alert-banner alert-error" role="alert">{{ access_error }}</div>
+    </div>
+  {% endif %}
+
+  <!-- 1. BRAND-FORWARD SPLIT HERO -->
+  <section class="container lp-hero">
+    <div class="lp-hero-copy" data-ac data-ac-trigger="mount" data-ac-distance="20" data-ac-duration="0.6" data-ac-stagger="0.06">
+      <div class="lp-hero-brandmark">
+        {{ apnatva_wordmark(42) }}
+        <span class="lp-eyebrow-pill">
+          <span class="deva">अपनात्व</span> · Warmth &amp; Belonging
+        </span>
+      </div>
+
+      <h1 class="lp-title">
+        Care that feels
+        <span class="lp-title-accent">like family.</span>
+      </h1>
+
+      <p class="lp-subtitle">
+        AI handles the coordination. Humans provide the care. Voice-first reminders in English, हिंदी, or Hinglish — synced live from your phone to your parent’s bedside <strong>SAATHI</strong> display.
+      </p>
+
+      <div class="lp-hero-ctas">
+        <a href="{{ url_for('auth.caregiver_signup') }}" class="btn btn-primary btn-lg lp-btn-main">Set Up Family Account</a>
+        <a href="{{ url_for('auth.elderly_login') }}" class="btn btn-outline btn-lg lp-btn-ghost">Elder Sign In →</a>
+      </div>
+
+      <div class="lp-meta-row">
+        <span>Zero fake data</span>
+        <span aria-hidden="true">·</span>
+        <span>Deterministic SOS</span>
+        <span aria-hidden="true">·</span>
+        <span>Up to 3 elders</span>
+        <span aria-hidden="true">·</span>
+        <span>ESP32 SAATHI synced</span>
+      </div>
+    </div>
+
+    <div class="lp-hero-visual" data-ac data-ac-trigger="mount" data-ac-distance="26" data-ac-scale="0.97" data-ac-delay="0.1" data-ac-duration="0.68">
+      <div class="lp-preview-card" aria-label="Live APNATVA product preview">
+        <div class="lp-preview-head">
+          <div>
+            <div class="lp-preview-title">Daily Care · Live</div>
+            <div class="lp-preview-id tabular">APN-XXXX · Synced</div>
+          </div>
+          <span class="chip chip-ok">Online</span>
+        </div>
+
+        <div class="lp-orb-strip">
+          <div id="heroMiniOrb" class="signal-orb lp-mini-orb" aria-hidden="true">
+            <span
+              aria-hidden="true"
+              class="signal-orb__glow"
+              style="box-shadow: 0 -4cqw 18cqw 2cqw var(--so-high), 0 4cqw 22cqw 3cqw var(--so-low);"
+            ></span>
+            <canvas aria-hidden="true" class="signal-orb__surface"></canvas>
+          </div>
+          <div class="lp-orb-copy">
+            <span class="lp-live-label"><i aria-hidden="true"></i>Voice Companion</span>
+            <strong>“Maine dawai le li” → Taken ✓</strong>
+          </div>
+        </div>
+
+        <div class="lp-med-list">
+          <div class="lp-med-row">
+            <div><span class="lp-med-name">Morning BP</span><span class="lp-med-time tabular">08:00 AM</span></div>
+            <span class="chip chip-ok">Taken</span>
+          </div>
+          <div class="lp-med-row">
+            <div><span class="lp-med-name">Afternoon Med</span><span class="lp-med-time tabular">01:30 PM</span></div>
+            <span class="chip chip-ok">Taken</span>
+          </div>
+          <div class="lp-med-row">
+            <div><span class="lp-med-name">Bedtime Dose</span><span class="lp-med-time tabular">09:00 PM</span></div>
+            <span class="chip chip-warn">Upcoming</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PROBLEM -> WHOSE PROBLEM -> APNATVA SOLUTION -->
+  <section id="problems" class="container lp-ps-section">
+    <div class="lp-section-head" data-ac data-ac-distance="18" data-ac-duration="0.55">
+      <span class="lp-kicker">Real Problems · Real Solutions</span>
+      <h2 class="lp-h2">Built for the moments families worry about most.</h2>
+      <p class="lp-lead">Every feature in APNATVA solves a specific everyday gap faced by elderly parents and the children caring for them.</p>
+    </div>
+
+    <div class="lp-ps-grid" data-ac data-ac-distance="20" data-ac-duration="0.58" data-ac-stagger="0.06">
+      <article class="lp-ps-card">
+        <div class="lp-ps-top">
+          <span class="lp-who-tag">For Elders &amp; Working Kids</span>
+          <span class="chip chip-warn">Adherence Gap</span>
+        </div>
+        <div class="lp-ps-problem">
+          <span class="lp-ps-label">Problem</span>
+          <p>Forgotten doses and constant <em>“Dawai li kya?”</em> phone calls create anxiety and alert fatigue.</p>
+        </div>
+        <div class="lp-ps-solution">
+          <span class="lp-ps-label lp-ps-label-ok">APNATVA Solution</span>
+          <p><strong>3-Stage IST Escalation</strong> reminds the elder gently first, nudges at 5m, and alerts caregivers only at 10m — plus 1-click <strong>Remind Medicine</strong>.</p>
+        </div>
+      </article>
+
+      <article class="lp-ps-card">
+        <div class="lp-ps-top">
+          <span class="lp-who-tag">For Hindi &amp; Hinglish Speakers</span>
+          <span class="chip chip-blue">Language Gap</span>
+        </div>
+        <div class="lp-ps-problem">
+          <span class="lp-ps-label">Problem</span>
+          <p>Typing on small screens or talking to English-only bots frustrates parents — and naive AI falsely marks <em>“baad mein lunga”</em> as taken.</p>
+        </div>
+        <div class="lp-ps-solution">
+          <span class="lp-ps-label lp-ps-label-ok">APNATVA Solution</span>
+          <p><strong>Multilingual Voice Companion</strong> auto-mirrors English, हिंदी &amp; Hinglish with 3s check-ins, full IST awareness, and <strong>Triple-Lock</strong> confirmation safety.</p>
+        </div>
+      </article>
+
+      <article class="lp-ps-card">
+        <div class="lp-ps-top">
+          <span class="lp-who-tag">For Homes Beyond Screens</span>
+          <span class="chip chip-ok">Hardware Bridge</span>
+        </div>
+        <div class="lp-ps-problem">
+          <span class="lp-ps-label">Problem</span>
+          <p>A phone charging in the next room stays silent when a dose is due or someone urgently needs help.</p>
+        </div>
+        <div class="lp-ps-solution">
+          <span class="lp-ps-label lp-ps-label-ok">APNATVA Solution</span>
+          <p><strong>SAATHI (ESP32 Desk Node)</strong> polls every 1.5s over Wi-Fi to display IST greetings, next dose, live voice replies, solid LED cues &amp; SOS buzzer alerts.</p>
+        </div>
+      </article>
+
+      <article class="lp-ps-card">
+        <div class="lp-ps-top">
+          <span class="lp-who-tag">For Multi-Sibling Families</span>
+          <span class="chip chip-err">Coordination Gap</span>
+        </div>
+        <div class="lp-ps-problem">
+          <span class="lp-ps-label">Problem</span>
+          <p>Care updates scatter across WhatsApp chats, risking missed handoffs or private health data leaking to unapproved accounts.</p>
+        </div>
+        <div class="lp-ps-solution">
+          <span class="lp-ps-label lp-ps-label-ok">APNATVA Solution</span>
+          <p><strong>Approval-Gated Co-Caregivers</strong> (zero data shown until Primary approves), shift handovers, up to 3 isolated elders &amp; grounded <strong>21:00 IST reports</strong>.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. MODERN ASYMMETRIC BENTO FEATURE SHOWCASE -->
+  <section id="features" class="container lp-bento-section">
+    <div class="lp-section-head" data-ac data-ac-distance="18" data-ac-duration="0.55">
+      <span class="lp-kicker">Exceptional Features</span>
+      <h2 class="lp-h2">Quiet intelligence, engineered for trust.</h2>
+    </div>
+
+    <div class="lp-bento-grid" data-ac data-ac-distance="20" data-ac-duration="0.58" data-ac-stagger="0.06">
+      <!-- Featured Wide Card: Interactive Multilingual Voice -->
+      <article id="voice" class="lp-card lp-card-wide">
+        <div class="lp-card-top">
+          <div>
+            <span class="chip chip-blue">Elder Voice Companion</span>
+            <h3 class="lp-card-title">Speaks their language. Knows their whole day.</h3>
+            <p class="lp-card-desc">Auto-detects English, हिंदी, or Hinglish, answers everyday &amp; care questions accurately, and executes real DB updates safely.</p>
+          </div>
+          <div class="lang-toggle lp-voice-tabs" role="tablist" aria-label="Voice language preview">
+            <button type="button" class="lang-btn is-active" role="tab" aria-selected="true" data-voice-tab="english">English</button>
+            <button type="button" class="lang-btn" role="tab" aria-selected="false" data-voice-tab="hindi">हिंदी</button>
+            <button type="button" class="lang-btn" role="tab" aria-selected="false" data-voice-tab="hinglish">Hinglish</button>
+          </div>
+        </div>
+
+        <div class="lp-voice-stage">
+          <div class="voice-demo-panel is-active lp-exchange" data-voice-panel="english">
+            <div class="lp-bubble lp-bubble-user">“I just took my afternoon medicine.”</div>
+            <div class="lp-bubble lp-bubble-ai">
+              <span>“Wonderful! I’ve marked it taken for today.”</span>
+              <span class="chip chip-ok">✓ Updated</span>
+            </div>
+          </div>
+          <div class="voice-demo-panel lp-exchange" data-voice-panel="hindi">
+            <div class="lp-bubble lp-bubble-user deva">“मैंने सुबह वाली दवाई ले ली है।”</div>
+            <div class="lp-bubble lp-bubble-ai deva">
+              <span>“बहुत बढ़िया! मैंने आपकी दवाई दर्ज कर दी है।”</span>
+              <span class="chip chip-ok">✓ Updated</span>
+            </div>
+          </div>
+          <div class="voice-demo-panel lp-exchange" data-voice-panel="hinglish">
+            <div class="lp-bubble lp-bubble-user">“Main medicine 5 min mein lunga.”</div>
+            <div class="lp-bubble lp-bubble-ai">
+              <span>“Theek hai, abhi mark nahi kiya. Le lene par bata dena.”</span>
+              <span class="chip chip-blue">Triple-Lock</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2: SAATHI ESP32 Bedside Node -->
+      <article class="lp-card lp-card-dark">
+        <span class="lp-oled-tag">SAATHI · ESP32</span>
+        <div class="lp-oled-screen" aria-label="SAATHI OLED preview">
+          <div class="lp-oled-top">TIME FOR MED</div>
+          <div class="lp-oled-mid">Amlodipine 5mg<br />@ 08:00 AM</div>
+        </div>
+        <h3 class="lp-card-title lp-card-title-light">Beyond the phone screen.</h3>
+        <p class="lp-card-desc lp-card-desc-light">I2C OLED, status LED &amp; SOS buzzer synced over Wi-Fi every 1.5s — zero sensor clutter.</p>
+      </article>
+
+      <!-- Card 3: Ask SAATHI Caregiver Voice -->
+      <article class="lp-card">
+        <span class="chip chip-blue">Ask SAATHI · Caregiver</span>
+        <h3 class="lp-card-title">Manage care hands-free by voice.</h3>
+        <p class="lp-card-desc">Tap the floating orb and say <em>“Add Dolo 650 at 9 PM”</em>, schedule a doctor visit, or send a missed-dose reminder.</p>
+      </article>
+
+      <!-- Card 4: 3-Stage Proactive Reminders -->
+      <article class="lp-card">
+        <span class="chip chip-warn">IST Scheduler</span>
+        <h3 class="lp-card-title">Smart reminders, zero alert fatigue.</h3>
+        <div class="lp-ladder">
+          <span class="lp-step"><strong>0m</strong> Elder</span>
+          <span class="lp-arrow" aria-hidden="true">→</span>
+          <span class="lp-step"><strong>5m</strong> Nudge</span>
+          <span class="lp-arrow" aria-hidden="true">→</span>
+          <span class="lp-step lp-step-hot"><strong>10m</strong> Caregiver</span>
+        </div>
+      </article>
+
+      <!-- Card 5: Deterministic Emergency SOS -->
+      <article class="lp-card">
+        <span class="chip chip-err">Zero-LLM Safety</span>
+        <h3 class="lp-card-title">Unignorable Emergency SOS.</h3>
+        <p class="lp-card-desc">Deterministic state machine with red overlay, siren, buzzer alert &amp; 3-minute re-alert until acknowledged.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 4. DUAL-ROLE EXPERIENCE -->
+  <section class="container lp-roles-section">
+    <div class="lp-roles-grid" data-ac data-ac-distance="20" data-ac-duration="0.58" data-ac-stagger="0.08">
+      <article class="lp-role-card">
+        <span class="chip chip-ok">For Parents · Elder Companion</span>
+        <h3>Zero setup. Zero clutter. Pure dignity.</h3>
+        <ul class="lp-role-list">
+          <li>Animated 4-digit numeric PIN sign-in (<code>APN-XXXX</code>)</li>
+          <li>Large one-tap Medicine Reminders &amp; 3D confirmation roll</li>
+          <li>Live Voice Companion &amp; two-way caregiver notes with chime</li>
+          <li>Dedicated Emergency Help button that always wins priority</li>
+        </ul>
+        <a href="{{ url_for('auth.elderly_login') }}" class="btn btn-outline btn-sm lp-role-cta">Open Elder Sign In →</a>
+      </article>
+
+      <article class="lp-role-card lp-role-card-accent">
+        <span class="chip chip-blue">For Families · Command Center</span>
+        <h3>Calm oversight across up to 3 elders.</h3>
+        <ul class="lp-role-list">
+          <li>Guided Family Setup Wizard &amp; strict multi-elder isolation</li>
+          <li>Floating <strong>Ask SAATHI</strong> voice orb for instant actions</li>
+          <li>Analytics dials, shift handovers &amp; approval-gated siblings</li>
+          <li>Grounded nightly AI care reports at <strong>21:00 IST</strong></li>
+        </ul>
+        <a href="{{ url_for('auth.caregiver_signup') }}" class="btn btn-primary btn-sm lp-role-cta">Set Up Family Account →</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- 5. OFFICIAL BRAND STORY & 3-STEP FLOW -->
+  <section id="brand" class="container lp-how-section">
+    <div class="lp-brand-showcase" data-ac data-ac-distance="20" data-ac-duration="0.62">
+      <div class="lp-brand-logo-wrap">
+        {{ apnatva_wordmark(56) }}
+      </div>
+      <div class="lp-brand-meta">
+        <span class="deva lp-brand-deva">अपनात्व</span>
+        <span aria-hidden="true">·</span>
+        <span>/əpˈnɑːt.və/</span>
+        <span aria-hidden="true">·</span>
+        <span>warmth, belonging &amp; family care</span>
+      </div>
+      <p class="lp-manifesto-line">
+        Technology should never replace human presence — it should quietly clear the noise so families stay close.
+      </p>
+    </div>
+
+    <div class="lp-steps-row" data-ac data-ac-distance="18" data-ac-duration="0.55" data-ac-stagger="0.06">
+      <div class="lp-step-card">
+        <span class="lp-step-num tabular">01</span>
+        <h4>Caregivers set up once</h4>
+        <p>Add medicines, routines, and receive a unique <code>APN-XXXX</code> ID + 4-digit numeric PIN.</p>
+      </div>
+      <div class="lp-step-card">
+        <span class="lp-step-num tabular">02</span>
+        <h4>Parents just speak or tap</h4>
+        <p>No tricky forms, no chatbot clutter — calm voice check-ins, live updates &amp; bedside SAATHI cues.</p>
+      </div>
+      <div class="lp-step-card">
+        <span class="lp-step-num tabular">03</span>
+        <h4>Everyone stays in sync</h4>
+        <p>Human-approved schedules, zero-LLM safety escalation, shift handovers &amp; nightly reports.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FLAGSHIP CLOSING CTA -->
+  <section class="container lp-closing-wrap">
+    <div class="lp-closing-card" data-ac data-ac-distance="22" data-ac-scale="0.98" data-ac-duration="0.6">
+      <span class="lp-closing-deva deva">अपनात्व</span>
+      <h2 class="lp-closing-title">Bring calm coordination home.</h2>
+      <p class="lp-closing-sub">Clean local SQLite. Zero hardcoded data. Ready for real families in under two minutes.</p>
+      <div class="lp-closing-actions">
+        <a href="{{ url_for('auth.caregiver_signup') }}" class="btn btn-closing-primary btn-lg">Set Up Family Account</a>
+        <a href="{{ url_for('auth.elderly_login') }}" class="btn btn-closing-secondary btn-lg">Elder Sign In →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="container lp-footer">
+  <div class="lp-footer-brand">
+    {{ apnatva_wordmark(18) }}
+    <em class="deva">अपनात्व</em>
+  </div>
+  <div class="lp-footer-note">AI does the coordination. Humans provide the care.</div>
+  <div class="lp-footer-links">
+    <a href="{{ url_for('auth.elderly_login') }}">Elder Sign In</a>
+    <a href="{{ url_for('auth.caregiver_login') }}">Caregiver Login</a>
+    <a href="{{ url_for('auth.caregiver_signup') }}">Get Started</a>
+  </div>
+</footer>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+<script src="{{ url_for('static', filename='js/animated-content.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pill-nav.js') }}"></script>
+<script src="{{ url_for('static', filename='js/signal-orb.js') }}"></script>
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+{% endblock %}
